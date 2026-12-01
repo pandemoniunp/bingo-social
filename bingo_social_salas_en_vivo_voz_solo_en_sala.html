@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#120826">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bingo Social">
+    <meta name="application-name" content="Bingo Social">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+    <title>Bingo Social - Salas en Vivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pj: {
+                            950: '#120826',
+                            900: '#1b0d38',
+                            800: '#271452',
+                            700: '#371d73',
+                            accent: '#ff2e93',
+                            electric: '#00d2ff',
+                            gold: '#ffbe0b'
+                        }
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'bounce-slow': 'bounce 2.2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.4) rotate(-12deg)' },
+                            '100%': { opacity: '1', transform: 'scale(1) rotate(0deg)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            touch-action: manipulation;
+            overscroll-behavior-y: none;
+        }
+        body {
+            background: radial-gradient(circle at top center, #261252 0%, #120826 55%, #0b0418 100%);
+            color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            overflow-x: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+        }
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+        input, textarea, select {
+            -webkit-user-select: text;
+            user-select: text;
+            font-size: 16px !important; /* Evita auto-zoom en iOS al tocar inputs */
+        }
+        @media (min-width: 768px) {
+            input, textarea, select {
+                font-size: 0.75rem !important;
+            }
+        }
+        .touch-target {
+            min-height: 44px;
+        }
+        .safe-bottom-nav {
+            padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #120826; }
+        ::-webkit-scrollbar-thumb { background: #4c2899; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff2e93; }
+
+        /* PlayJoy 3D Glossy Bingo Balls */
+        .pj-ball-gold {
+            background: radial-gradient(circle at 30% 28%, #fff7ae, #ffbe0b 58%, #d97706 100%);
+            box-shadow: 0 0 28px rgba(255, 190, 11, 0.65), inset 0 -4px 8px rgba(146, 64, 14, 0.45);
+        }
+        .pj-ball-pink {
+            background: radial-gradient(circle at 30% 28%, #ffc2e2, #ff2e93 60%, #9d174d 100%);
+            box-shadow: 0 4px 14px rgba(255, 46, 147, 0.45), inset 0 -3px 6px rgba(131, 24, 67, 0.4);
+        }
+        .pj-ball-cyan {
+            background: radial-gradient(circle at 30% 28%, #cffafe, #00d2ff 60%, #0369a1 100%);
+            box-shadow: 0 4px 14px rgba(0, 210, 255, 0.45), inset 0 -3px 6px rgba(12, 74, 110, 0.4);
+        }
+        .pj-ball-white {
+            background: radial-gradient(circle at 30% 28%, #ffffff, #e2e8f0 62%, #94a3b8 100%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 -3px 6px rgba(51, 65, 85, 0.3);
+        }
+
+        /* Ticket dauber stamp PlayJoy neon pink/purple */
+        .daubed-cell {
+            background: radial-gradient(circle, #ff2e93 0%, #be185d 85%);
+            color: #ffffff !important;
+            transform: scale(0.92);
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.45), 0 2px 8px rgba(255,46,147,0.65);
+        }
+
+        .pj-glass {
+            background: rgba(34, 17, 74, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .pj-btn-primary {
+            background: linear-gradient(135deg, #ff2e93 0%, #ff6b35 100%);
+            box-shadow: 0 4px 15px rgba(255, 46, 147, 0.4);
+        }
+        .pj-btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0 selection:bg-pink-500 selection:text-white">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== TOP SOCIAL HEADER (PLAYJOY STYLE) ==================== -->
+    <header class="sticky top-0 z-40 pj-glass border-b border-purple-500/25 px-3 sm:px-6 py-2">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <!-- Brand Logo + Live Counter (5 rapid taps/clicks opens secret Admin access) -->
+            <div class="flex items-center gap-2 cursor-pointer select-none touch-target" onclick="app.handleSecretLogoTap()">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 p-0.5 shadow-lg shadow-pink-500/30 shrink-0">
+                    <div class="w-full h-full rounded-[14px] bg-pj-950 flex items-center justify-center font-black text-sm sm:text-base bg-gradient-to-r from-amber-300 to-pink-400 bg-clip-text text-transparent">
+                        BS
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="header-app-title" class="font-black text-sm sm:text-lg tracking-tight bg-gradient-to-r from-white via-pink-200 to-amber-300 bg-clip-text text-transparent leading-tight truncate max-w-[140px] sm:max-w-none">
+                        Bingo Social - Salas en Vivo
+                    </h1>
+                    <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-cyan-300 font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+                        <span id="online-count-badge" class="truncate">342 jugando</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Tabs -->
+            <nav class="hidden md:flex items-center gap-1 bg-pj-950/80 p-1 rounded-2xl border border-purple-500/25">
+                <button onclick="app.navigate('lobby')" data-nav="lobby" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-gamepad"></i> Salas
+                </button>
+                <button onclick="app.navigate('room')" data-nav="room" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-dice"></i> En Juego
+                </button>
+                <button onclick="app.navigate('shop')" data-nav="shop" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-store text-amber-400"></i> Tienda
+                </button>
+                <button onclick="app.navigate('ranking')" data-nav="ranking" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-trophy text-amber-400"></i> Liga
+                </button>
+                <button onclick="app.navigate('achievements')" data-nav="achievements" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-medal text-pink-400"></i> Logros
+                </button>
+            </nav>
+
+            <!-- Right Controls: Install App, Daily Bonus, Audio, Coins, XP Profile -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Install PWA App Button (shown when installable or on mobile/tablet) -->
+                <button id="btn-install-app" onclick="app.promptInstallApp()" title="Instalar App en Pantalla de Inicio"
+                    class="hidden px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-xs items-center gap-1 shadow-md shadow-cyan-500/30 active:scale-95 transition-transform">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">App</span>
+                </button>
+
+                <!-- Daily Gift Button -->
+                <button id="btn-daily-bonus" onclick="app.openDailyBonusModal()" title="Bono Diario Gratis"
+                    class="relative px-2.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs flex items-center gap-1 shadow-md shadow-amber-500/30 active:scale-95 transition-transform">
+                    <i class="fa-solid fa-gift"></i>
+                    <span class="hidden lg:inline">Bono</span>
+                    <span id="daily-dot" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-pink-500 ring-2 ring-pj-950 animate-bounce"></span>
+                </button>
+
+                <!-- Voice & Audio Toggle -->
+                <button id="btn-toggle-audio" onclick="app.toggleAudio()" title="Voz y Sonidos"
+                    class="w-9 h-9 rounded-xl bg-pj-800 hover:bg-pj-700 border border-purple-400/25 flex items-center justify-center text-cyan-300 active:scale-95 transition-all">
+                    <i id="audio-icon" class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+
+                <!-- Coins Pill -->
+                <button onclick="app.navigate('shop')" class="flex items-center gap-1 bg-pj-950/90 hover:bg-pj-800 border border-amber-400/50 px-2 sm:px-3 py-1.5 rounded-xl active:scale-95 transition-all">
+                    <i class="fa-solid fa-coins text-amber-400 text-xs sm:text-sm"></i>
+                    <span id="user-balance-display" class="font-black text-xs sm:text-sm text-amber-300">1,500</span>
+                    <span class="w-4 h-4 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-slate-950 flex items-center justify-center text-[10px] font-black">+</span>
+                </button>
+
+                <!-- Social Profile & Level Badge -->
+                <button onclick="app.openAuthModal()" class="flex items-center gap-2 bg-pj-800 hover:bg-pj-700 border border-purple-400/30 px-2 py-1 rounded-xl active:scale-95 transition-all">
+                    <div class="relative">
+                        <div id="user-avatar-emoji" class="w-7 h-7 rounded-full bg-gradient-to-br from-pink-500 to-indigo-600 flex items-center justify-center text-sm shadow">
+                            😎
+                        </div>
+                        <span id="user-level-badge" class="absolute -bottom-1 -right-1 px-1 rounded bg-cyan-400 text-slate-950 font-black text-[9px] leading-tight">
+                            Nv.1
+                        </span>
+                    </div>
+                    <div class="hidden xl:block text-left">
+                        <div class="flex items-center gap-1">
+                            <span id="user-name-display" class="text-xs font-extrabold text-white max-w-[90px] truncate leading-none">Jugador</span>
+                            <span id="user-provider-icon" class="text-[10px] text-cyan-300" title="Proveedor de cuenta"><i class="fa-solid fa-user"></i></span>
+                        </div>
+                        <div class="w-16 h-1.5 bg-pj-950 rounded-full overflow-hidden mt-1">
+                            <div id="header-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-pink-500" style="width: 35%"></div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+        <!-- ==================== VIEW 1: LOBBY / ROOMS ==================== -->
+        <section id="view-lobby" class="space-y-5">
+            <!-- Hero Banner -->
+            <div class="pj-glass rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-pink-600/30 via-purple-900/60 to-cyan-600/30 border border-pink-400/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <span class="px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+                        🎉 Bingo Social 90 Bolas en Vivo
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                        Elige tu Sala y Canta Bingo
+                    </h2>
+                    <p class="text-xs sm:text-sm text-purple-200 max-w-xl">
+                        Compra varios cartones por sala, regala cartones de la suerte a tus amigos y anima la partida con emoticonos y GIFs.
+                    </p>
+                </div>
+                <div class="pj-glass rounded-2xl px-4 py-3 border border-amber-400/40 text-left sm:text-right shrink-0 w-full sm:w-auto">
+                    <span class="block text-[10px] uppercase font-extrabold text-amber-200">Bote Global Acumulado</span>
+                    <strong id="lobby-total-jackpot" class="text-xl sm:text-2xl font-black text-amber-400">77,400 🪙</strong>
+                </div>
+            </div>
+
+            <!-- Rooms Grid -->
+            <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Rooms rendered by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: ACTIVE BINGO ROOM (MOBILE TABS + TABLET/DESKTOP GRID) ==================== -->
+        <section id="view-room" class="hidden space-y-3 sm:space-y-4">
+            <!-- Room Header -->
+            <div class="pj-glass rounded-2xl p-2.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="app.navigate('lobby')" class="w-10 h-10 rounded-xl bg-pj-800 hover:bg-pj-700 flex items-center justify-center text-white border border-purple-400/25 shrink-0 active:scale-95">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 id="room-title" class="font-black text-base sm:text-xl text-white truncate">Sala PlayJoy Clásica</h2>
+                            <span id="room-status-badge" class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 shrink-0">
+                                En Vivo
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-purple-200/80 mt-0.5">
+                            <span><i class="fa-solid fa-ticket text-amber-400 mr-1"></i><strong id="room-price-label" class="text-white">50</strong></span>
+                            <span><i class="fa-solid fa-users text-cyan-400 mr-1"></i><strong id="room-players-label" class="text-white">24</strong></span>
+                            <span class="hidden sm:inline"><i class="fa-solid fa-bolt text-pink-400 mr-1"></i>Ritmo: <strong id="room-speed-label" class="text-white">Rápido (1.5s)</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room Prizes & Gift Ticket CTA -->
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+                    <div class="px-2 py-1 rounded-xl bg-pj-950/90 border border-purple-500/25 text-center shrink-0">
+                        <span class="block text-[8px] sm:text-[9px] uppercase text-purple-300 font-bold">1ª Línea</span>
+                        <strong id="room-prize-line1" class="text-[11px] sm:text-xs font-black text-cyan-300">75</strong>
+                    </div>
+                    <div class="px-2 py-1 rounded-xl bg-pj-950/90 border border-purple-500/25 text-center shrink-0">
+                        <span class="block text-[8px] sm:text-[9px] uppercase text-purple-300 font-bold">2ª Línea</span>
+                        <strong id="room-prize-line2" class="text-[11px] sm:text-xs font-black text-pink-300">175</strong>
+                    </div>
+                    <div class="px-2 py-1 rounded-xl bg-pj-950/90 border border-amber-400/40 text-center shrink-0">
+                        <span class="block text-[8px] sm:text-[9px] uppercase text-amber-200 font-bold">Bingo</span>
+                        <strong id="room-prize-bingo" class="text-[11px] sm:text-xs font-black text-amber-400">500</strong>
+                    </div>
+                    <div class="px-2 py-1 rounded-xl bg-gradient-to-r from-amber-500/20 to-pink-500/20 border border-amber-400/50 text-center shrink-0">
+                        <span class="block text-[8px] sm:text-[9px] uppercase text-amber-200 font-bold">Bote</span>
+                        <strong id="room-prize-jackpot" class="text-[11px] sm:text-xs font-black text-amber-300">2,400</strong>
+                    </div>
+                    <button onclick="app.openGiftTicketModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:brightness-110 text-white font-black text-[11px] sm:text-xs flex items-center gap-1 shadow shrink-0 active:scale-95">
+                        <i class="fa-solid fa-gift"></i> <span class="hidden sm:inline">Regalar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sticky Mobile Caller & Quick Buy Bar (Always visible on mobile/tablet) -->
+            <div class="pj-glass rounded-2xl p-3 border border-pink-400/30 space-y-2.5 lg:hidden">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="mobile-current-ball-circle" class="w-14 h-14 rounded-full pj-ball-gold flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shrink-0">
+                            <span id="mobile-current-ball-number">30s</span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="mobile-caller-phase-text" class="text-[11px] font-black text-amber-300 truncate">¡Compra cartones!</span>
+                                <span id="mobile-near-win-banner" class="hidden px-1.5 py-0.5 rounded-full bg-pink-500 text-white text-[9px] font-black animate-pulse">¡A 1!</span>
+                            </div>
+                            <div class="flex items-center gap-1 mt-1" id="mobile-recent-balls-row">
+                                <!-- Last 4 balls mirrored -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-[10px] font-extrabold text-purple-200">Cantadas: <strong id="mobile-balls-drawn-count" class="text-cyan-300">0</strong></div>
+                        <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] font-bold text-cyan-300 mt-1">
+                            <input type="checkbox" checked onchange="app.toggleAutoDaub(this.checked)" class="accent-pink-500 rounded">
+                            <span>Auto</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="app.buyTickets(1)" class="touch-target rounded-xl pj-btn-primary text-white font-black text-xs active:scale-95">+1</button>
+                    <button onclick="app.buyTickets(3)" class="touch-target rounded-xl bg-pj-800 border border-pink-400/30 text-white font-black text-xs active:scale-95">+3</button>
+                    <button onclick="app.buyTickets(6)" class="touch-target rounded-xl bg-pj-800 border border-cyan-400/30 text-white font-black text-xs active:scale-95">+6</button>
+                    <button onclick="app.buyMaxTickets()" class="touch-target rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs active:scale-95">Máx</button>
+                </div>
+            </div>
+
+            <!-- Mobile Room Sub-Tabs (Cartones & Chat) -->
+            <div class="grid grid-cols-2 gap-1.5 bg-pj-950/90 p-1 rounded-2xl border border-purple-500/25 md:hidden">
+                <button onclick="app.switchMobileRoomTab('tickets')" data-mroomtab="tickets" class="mroom-tab-btn touch-target rounded-xl pj-btn-primary text-white font-black text-xs flex items-center justify-center gap-1">
+                    <span>🎫 Cartones</span>
+                    <span id="mobile-tab-tickets-badge" class="px-1.5 py-0.2 rounded-full bg-black/30 text-[10px]">0</span>
+                </button>
+                <button onclick="app.switchMobileRoomTab('chat')" data-mroomtab="chat" class="mroom-tab-btn touch-target rounded-xl text-purple-200 font-bold text-xs flex items-center justify-center gap-1 relative">
+                    <span>💬 Chat</span>
+                    <span id="mobile-unread-chat-badge" class="hidden px-1.5 py-0.2 rounded-full bg-pink-500 text-white text-[10px] font-black">0</span>
+                </button>
+            </div>
+
+            <!-- Main Game Layout: 1 col Mobile (tabbed), 12 cols Tablet (7 left / 5 right), 12 cols Desktop (4 left / 8 right) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <!-- Left/Side Column: Desktop Caller + Social Chat -->
+                <div id="room-side-column" class="md:col-span-5 lg:col-span-4 space-y-4">
+                    <!-- Desktop Current Ball Caller (Hidden on mobile/tablet where sticky bar above is used) -->
+                    <div class="hidden lg:block pj-glass rounded-3xl p-4 text-center space-y-3 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-xs font-extrabold text-purple-200">
+                            <span id="caller-phase-text">Próxima partida en...</span>
+                            <div class="flex items-center gap-2">
+                                <span id="near-win-banner" class="hidden px-2 py-0.5 rounded-full bg-pink-500 text-white text-[10px] font-black animate-pulse">¡A 1!</span>
+                                <span>Cantadas: <strong id="balls-drawn-count" class="text-cyan-300">0</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-center gap-4 py-1">
+                            <div id="current-ball-circle" class="w-24 h-24 rounded-full pj-ball-gold flex items-center justify-center text-slate-950 font-black text-4xl shadow-xl">
+                                <span id="current-ball-number">30s</span>
+                            </div>
+                            <div class="text-left max-w-[160px]">
+                                <div id="current-ball-nickname" class="text-sm font-black text-amber-300 leading-snug">¡Compra tus cartones!</div>
+                                <div class="flex items-center gap-1.5 mt-2" id="recent-balls-row">
+                                    <!-- Last 4 balls -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Ticket Purchase Controls -->
+                        <div class="pt-2 border-t border-purple-500/25 space-y-2">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-purple-200">
+                                <span>Mis cartones: <strong id="my-tickets-count-label" class="text-white">0 / 12</strong></span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-cyan-300">
+                                    <input type="checkbox" id="toggle-autodaub" checked onchange="app.toggleAutoDaub(this.checked)" class="accent-pink-500 rounded">
+                                    <span>Auto-marcar</span>
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button onclick="app.buyTickets(1)" class="py-2 rounded-xl pj-btn-primary text-white font-black text-xs">+1</button>
+                                <button onclick="app.buyTickets(3)" class="py-2 rounded-xl bg-pj-800 hover:bg-pj-700 border border-pink-400/30 text-white font-black text-xs">+3</button>
+                                <button onclick="app.buyTickets(6)" class="py-2 rounded-xl bg-pj-800 hover:bg-pj-700 border border-cyan-400/30 text-white font-black text-xs">+6</button>
+                                <button onclick="app.buyMaxTickets()" class="py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs">Máx</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Room Chat -->
+                    <div id="room-chat-panel" class="hidden md:block pj-glass rounded-3xl p-3.5 space-y-2.5 relative">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-cyan-300"><i class="fa-solid fa-comments mr-1"></i>Chat de Sala</h3>
+                            <button onclick="app.openGiftTicketModal()" class="text-[11px] font-extrabold text-pink-300 hover:text-pink-200">
+                                🎫 Regalar cartón
+                            </button>
+                        </div>
+                        <div id="room-chat-messages" class="h-44 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                            <!-- Chat lines -->
+                        </div>
+
+                        <!-- Emoji & Animated GIF Picker Drawer -->
+                        <div id="chat-media-picker" class="hidden rounded-2xl bg-pj-950/95 border border-pink-400/40 p-2.5 space-y-2 shadow-2xl">
+                            <div class="flex items-center justify-between border-b border-purple-500/25 pb-1.5">
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="app.switchChatMediaTab('emoji')" id="chat-tab-emoji-btn"
+                                        class="px-2.5 py-1 rounded-lg bg-pink-600 text-white font-black text-[11px]">
+                                        😀 Emoticonos
+                                    </button>
+                                    <button type="button" onclick="app.switchChatMediaTab('gif')" id="chat-tab-gif-btn"
+                                        class="px-2.5 py-1 rounded-lg bg-pj-800 text-purple-200 font-bold text-[11px]">
+                                        🎬 GIFs Animados
+                                    </button>
+                                </div>
+                                <button type="button" onclick="app.toggleChatMediaPicker(false)" class="text-purple-300 hover:text-white px-1.5 text-xs">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+
+                            <!-- Emoji Grid -->
+                            <div id="chat-picker-emojis" class="grid grid-cols-8 gap-1 text-center max-h-32 overflow-y-auto">
+                                <!-- Rendered by JS -->
+                            </div>
+
+                            <!-- Animated GIFs Gallery + Optional External GIF URL -->
+                            <div id="chat-picker-gifs" class="hidden space-y-2">
+                                <div id="chat-gif-grid" class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
+                                    <!-- Animated GIF cards rendered by JS -->
+                                </div>
+                                <div class="flex gap-1 pt-1 border-t border-purple-500/20">
+                                    <input type="url" id="chat-custom-gif-url" placeholder="O pega enlace .gif / .webp..."
+                                        class="flex-1 bg-pj-900 border border-purple-500/30 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-cyan-400">
+                                    <button type="button" onclick="app.sendCustomGifUrl()" class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-black text-[10px]">
+                                        Enviar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form onsubmit="app.sendChatMessage(event)" class="flex items-center gap-1.5">
+                            <button type="button" onclick="app.openChatMedia('emoji')" title="Emoticonos"
+                                class="w-10 h-10 md:w-8 md:h-8 rounded-xl bg-pj-950 hover:bg-pj-800 border border-purple-500/30 flex items-center justify-center text-base md:text-sm shrink-0">
+                                😀
+                            </button>
+                            <button type="button" onclick="app.openChatMedia('gif')" title="Enviar GIF animado"
+                                class="px-2.5 h-10 md:px-2 md:h-8 rounded-xl bg-pj-950 hover:bg-pj-800 border border-cyan-400/40 text-cyan-300 font-black text-[11px] md:text-[10px] shrink-0">
+                                GIF
+                            </button>
+                            <input type="text" id="room-chat-input" maxlength="80" placeholder="Escribe un saludo o ¡suerte!..."
+                                class="flex-1 min-w-0 bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 md:py-1.5 text-white focus:outline-none focus:border-pink-500">
+                            <button type="submit" class="px-3.5 h-10 md:px-3 md:h-8 rounded-xl pj-btn-primary text-white font-black text-xs shrink-0">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right/Main Column: Player's Active Bingo Cards -->
+                <div id="room-tickets-panel" class="md:col-span-7 lg:col-span-8 space-y-3">
+                    <div id="my-tickets-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                        <!-- Player tickets rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: COIN SHOP ==================== -->
+        <section id="view-shop" class="hidden space-y-5">
+            <div class="pj-glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-black text-white">Tienda PlayJoy</h2>
+                    <p class="text-xs text-purple-200">Consigue paquetes de monedas y puntos XP para subir de nivel.</p>
+                </div>
+                <button onclick="app.openDailyBonusModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs">
+                    <i class="fa-solid fa-gift mr-1"></i> Recoger Bono Gratis
+                </button>
+            </div>
+            <div id="shop-packages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Packages rendered by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: RANKING & HISTORY ==================== -->
+        <section id="view-ranking" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="pj-glass rounded-3xl p-5 space-y-4">
+                <h2 class="text-xl font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-400"></i> Liga de Campeones PlayJoy
+                </h2>
+                <div id="ranking-list" class="space-y-2">
+                    <!-- Ranking rows -->
+                </div>
+            </div>
+            <div class="pj-glass rounded-3xl p-5 space-y-4">
+                <h2 class="text-xl font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Últimos Bingos Cantados
+                </h2>
+                <div id="history-list" class="space-y-2">
+                    <!-- History rows -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: ACHIEVEMENTS ==================== -->
+        <section id="view-achievements" class="hidden space-y-4">
+            <div class="pj-glass rounded-3xl p-5">
+                <h2 class="text-2xl font-black text-white">Tus Logros PlayJoy</h2>
+                <p class="text-xs text-purple-200">Desbloquea insignias jugando partidas y enviando regalos en sala.</p>
+            </div>
+            <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Achievements rendered by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 6: SECRET ADMIN PANEL ==================== -->
+        <section id="view-admin" class="hidden space-y-5">
+            <div class="pj-glass rounded-3xl p-5 border border-amber-400/40 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black uppercase">Panel Privado del Propietario</span>
+                    <h2 class="text-2xl font-black text-white mt-1">Administración Total de la Plataforma</h2>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="app.adminForceStartRound()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">
+                        <i class="fa-solid fa-play mr-1"></i> Iniciar Sorteo Ya
+                    </button>
+                    <button onclick="app.navigate('lobby')" class="px-3.5 py-2 rounded-xl bg-pj-800 hover:bg-pj-700 text-white font-bold text-xs">
+                        Volver a Salas
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="app.switchAdminTab('rooms')" data-admintab="rooms" class="admin-tab-btn px-4 py-2 rounded-xl pj-btn-primary text-white font-black text-xs">Salas y Cartones</button>
+                <button onclick="app.switchAdminTab('economy')" data-admintab="economy" class="admin-tab-btn px-4 py-2 rounded-xl bg-pj-800 text-purple-200 font-bold text-xs">Economía y Regalos</button>
+                <button onclick="app.switchAdminTab('admins')" data-admintab="admins" class="admin-tab-btn px-4 py-2 rounded-xl bg-pj-800 text-purple-200 font-bold text-xs">Administradores</button>
+                <button onclick="app.switchAdminTab('identity')" data-admintab="identity" class="admin-tab-btn px-4 py-2 rounded-xl bg-pj-800 text-purple-200 font-bold text-xs">Marca y Seguridad</button>
+            </div>
+
+            <!-- Tab 1: Rooms Management -->
+            <div id="admin-tab-rooms" class="space-y-4">
+                <form onsubmit="app.adminCreateRoom(event)" class="pj-glass rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-6 gap-2.5 items-end">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Nueva Sala</label>
+                        <input type="text" id="new-room-name" required placeholder="Nombre de la sala" class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Precio Cartón</label>
+                        <input type="number" id="new-room-price" required min="5" value="50" class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Máx. Cartones</label>
+                        <input type="number" id="new-room-max" required min="1" max="30" value="12" class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Premio Bingo</label>
+                        <input type="number" id="new-room-bingo" required min="50" value="1000" class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <button type="submit" class="py-2 px-4 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+ Crear Sala</button>
+                </form>
+                <div id="admin-rooms-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Editable rooms rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Economy -->
+            <div id="admin-tab-economy" class="hidden pj-glass rounded-2xl p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-pj-950 border border-purple-500/25 space-y-2">
+                        <div class="text-xs font-bold text-purple-200">Tu Saldo Actual: <strong id="admin-current-bal-hint" class="text-amber-400">1,500</strong></div>
+                        <div class="flex gap-2">
+                            <button onclick="app.adminAdjustBalance(5000)" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+5,000</button>
+                            <button onclick="app.adminAdjustBalance(25000)" class="flex-1 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">+25,000</button>
+                        </div>
+                    </div>
+                    <form onsubmit="app.adminSendCoinsToPlayer(event)" class="sm:col-span-2 p-3.5 rounded-2xl bg-pj-950 border border-purple-500/25 flex flex-wrap gap-2 items-end">
+                        <div class="flex-1 min-w-[140px]">
+                            <label class="block text-[11px] font-bold text-purple-200 mb-1">Enviar monedas a jugador</label>
+                            <input type="text" id="admin-gift-player" required placeholder="Nombre del jugador" class="w-full bg-pj-900 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                        </div>
+                        <div class="w-28">
+                            <label class="block text-[11px] font-bold text-purple-200 mb-1">Cantidad</label>
+                            <input type="number" id="admin-gift-amount" required min="10" value="1000" class="w-full bg-pj-900 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                        </div>
+                        <button type="submit" class="py-2 px-4 rounded-xl pj-btn-primary text-white font-black text-xs">Enviar Premio</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tab 3: Admins Team -->
+            <div id="admin-tab-admins" class="hidden pj-glass rounded-2xl p-5 space-y-3">
+                <h3 class="text-sm font-black text-white">Equipo de Administradores Registrados</h3>
+                <div id="admin-team-list" class="space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Tab 4: Identity & Security -->
+            <div id="admin-tab-identity" class="hidden pj-glass rounded-2xl p-5 space-y-3">
+                <form onsubmit="app.adminSaveIdentity(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Nombre de la Plataforma</label>
+                        <input type="text" id="admin-input-title" class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">PIN Rápido Admin</label>
+                        <input type="text" id="admin-input-pin" class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Clave Maestra Registro Admin</label>
+                        <input type="text" id="admin-input-masterkey" class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-amber-300 font-bold">
+                    </div>
+                    <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl pj-btn-primary text-white font-black text-xs">Guardar Configuración</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 pj-glass border-t border-purple-500/30 grid grid-cols-5 pt-1.5 px-1 safe-bottom-nav text-[10px] font-extrabold">
+        <button onclick="app.navigate('lobby')" data-nav="lobby" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl active:scale-95">
+            <i class="fa-solid fa-gamepad text-base"></i><span>Salas</span>
+        </button>
+        <button onclick="app.navigate('room')" data-nav="room" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl active:scale-95">
+            <i class="fa-solid fa-dice text-base"></i><span>En Juego</span>
+        </button>
+        <button onclick="app.navigate('shop')" data-nav="shop" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl active:scale-95">
+            <i class="fa-solid fa-store text-base text-amber-400"></i><span>Tienda</span>
+        </button>
+        <button onclick="app.navigate('ranking')" data-nav="ranking" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl active:scale-95">
+            <i class="fa-solid fa-trophy text-base text-amber-400"></i><span>Liga</span>
+        </button>
+        <button onclick="app.navigate('achievements')" data-nav="achievements" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl active:scale-95">
+            <i class="fa-solid fa-medal text-base text-pink-400"></i><span>Logros</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODAL: GIFT TICKETS BETWEEN USERS ==================== -->
+    <div id="modal-gift-ticket" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="pj-glass rounded-3xl max-w-md w-full p-5 sm:p-6 border border-pink-400/40 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-400 flex items-center justify-center text-slate-950 text-base">
+                        <i class="fa-solid fa-gift"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base font-black text-white leading-tight">Regalar Cartones en Sala</h3>
+                        <p class="text-[11px] text-cyan-300">Envía cartones de la suerte a otro jugador</p>
+                    </div>
+                </div>
+                <button onclick="app.closeModal('modal-gift-ticket')" class="w-8 h-8 rounded-xl bg-pj-800 hover:bg-pj-700 text-purple-200 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="app.sendTicketGift(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-purple-200 mb-1">Jugadores en esta sala (toca para elegir)</label>
+                    <div id="gift-room-players-chips" class="flex flex-wrap gap-1.5 mb-2">
+                        <!-- Player chips populated by JS -->
+                    </div>
+                    <input type="text" id="gift-recipient-input" required maxlength="25" placeholder="O escribe el nombre del jugador..."
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-purple-200 mb-1">Cantidad de cartones a regalar</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="app.selectGiftTicketQty(1)" data-giftqty="1" class="gift-qty-btn py-2 rounded-xl bg-pink-600 text-white font-black text-xs">1 Cartón</button>
+                        <button type="button" onclick="app.selectGiftTicketQty(2)" data-giftqty="2" class="gift-qty-btn py-2 rounded-xl bg-pj-950 text-purple-200 border border-purple-500/30 font-bold text-xs">2 Cartones</button>
+                        <button type="button" onclick="app.selectGiftTicketQty(3)" data-giftqty="3" class="gift-qty-btn py-2 rounded-xl bg-pj-950 text-purple-200 border border-purple-500/30 font-bold text-xs">3 Cartones</button>
+                        <button type="button" onclick="app.selectGiftTicketQty(6)" data-giftqty="6" class="gift-qty-btn py-2 rounded-xl bg-pj-950 text-purple-200 border border-purple-500/30 font-bold text-xs">6 Cartones</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-purple-200 mb-1">Dedicatoria (opcional)</label>
+                    <input type="text" id="gift-message-input" maxlength="60" placeholder="¡Mucha suerte con estos cartones! 🍀"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div class="p-3 rounded-2xl bg-pj-950/90 border border-amber-400/30 flex items-center justify-between text-xs">
+                    <span class="text-purple-200 font-bold">Coste total del regalo:</span>
+                    <span id="gift-total-cost-label" class="font-black text-amber-400 text-sm">50 monedas</span>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl pj-btn-primary text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Cartones de Regalo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DAILY BONUS WHEEL ==================== -->
+    <div id="modal-daily-bonus" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="pj-glass rounded-3xl max-w-sm w-full p-6 border-2 border-amber-400 text-center space-y-4 shadow-2xl animate-pop-in">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center mx-auto text-3xl shadow-lg animate-float">
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <div>
+                <span class="px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black uppercase">Recompensa Diaria</span>
+                <h3 class="text-2xl font-black text-white mt-1.5">¡Tu Bono Diario PlayJoy!</h3>
+                <p class="text-xs text-purple-200 mt-1">Entra cada día para recoger monedas gratis y subir de nivel.</p>
+            </div>
+            <div class="py-3 px-4 rounded-2xl bg-pj-950 border border-amber-400/40">
+                <div id="daily-bonus-prize-label" class="text-2xl font-black text-amber-400">+500 Monedas</div>
+                <div class="text-[11px] text-cyan-300 font-bold mt-0.5">+50 XP de experiencia</div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="app.closeModal('modal-daily-bonus')" class="px-4 py-2.5 rounded-xl bg-pj-800 text-purple-200 font-bold text-xs">
+                    Cerrar
+                </button>
+                <button id="btn-claim-daily" onclick="app.claimDailyBonus()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+                    ¡Recoger Bono Ahora!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PLAYER PROFILE & MULTI-PROVIDER AUTH ==================== -->
+    <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="pj-glass rounded-3xl max-w-md w-full p-5 sm:p-6 border border-pink-400/40 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 to-amber-400 flex items-center justify-center text-slate-950 font-black text-sm">PJ</span>
+                    <div>
+                        <h3 class="text-base font-black text-white leading-tight">Perfil y Cuenta PlayJoy</h3>
+                        <p id="auth-status-subtitle" class="text-[11px] text-cyan-300">Personaliza tu perfil o inicia sesión</p>
+                    </div>
+                </div>
+                <button onclick="app.closeModal('modal-auth')" class="w-8 h-8 rounded-xl bg-pj-800 hover:bg-pj-700 text-purple-200 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Main Mode Tabs: Player Login / Player Register / Edit Profile (Admin tab hidden unless unlocked via secret access) -->
+            <div id="auth-public-tabs" class="grid grid-cols-3 gap-1 bg-pj-950/90 p-1 rounded-2xl border border-purple-500/25 text-xs">
+                <button type="button" onclick="app.switchAuthMode('profile')" data-authmode="profile" class="auth-mode-btn py-2 px-2 rounded-xl font-black pj-btn-primary text-white transition-all">
+                    Mi Perfil
+                </button>
+                <button type="button" onclick="app.switchAuthMode('login')" data-authmode="login" class="auth-mode-btn py-2 px-2 rounded-xl font-bold text-purple-200 hover:text-white transition-all">
+                    Iniciar Sesión
+                </button>
+                <button type="button" onclick="app.switchAuthMode('register')" data-authmode="register" class="auth-mode-btn py-2 px-2 rounded-xl font-bold text-purple-200 hover:text-white transition-all">
+                    Crear Cuenta
+                </button>
+            </div>
+
+            <!-- ==================== AUTH SECTION 0: EDIT PLAYER PROFILE ==================== -->
+            <div id="auth-panel-profile" class="space-y-3">
+                <form onsubmit="app.saveEditedProfile(event)" class="space-y-3">
+                    <!-- Avatar Picker -->
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Tu Avatar Social</label>
+                        <div class="grid grid-cols-6 gap-1.5 text-center">
+                            <button type="button" onclick="app.selectAvatar('😎')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">😎</button>
+                            <button type="button" onclick="app.selectAvatar('👑')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">👑</button>
+                            <button type="button" onclick="app.selectAvatar('🦊')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🦊</button>
+                            <button type="button" onclick="app.selectAvatar('🦄')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🦄</button>
+                            <button type="button" onclick="app.selectAvatar('🍀')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🍀</button>
+                            <button type="button" onclick="app.selectAvatar('💎')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">💎</button>
+                            <button type="button" onclick="app.selectAvatar('🔥')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🔥</button>
+                            <button type="button" onclick="app.selectAvatar('🦁')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🦁</button>
+                            <button type="button" onclick="app.selectAvatar('🐼')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🐼</button>
+                            <button type="button" onclick="app.selectAvatar('🦋')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🦋</button>
+                            <button type="button" onclick="app.selectAvatar('🎰')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🎰</button>
+                            <button type="button" onclick="app.selectAvatar('🌟')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🌟</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-purple-200 mb-1">Apodo / Nombre visible</label>
+                            <input type="text" id="edit-profile-name" required maxlength="22" placeholder="Tu apodo en sala"
+                                class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-purple-200 mb-1">Ciudad / País</label>
+                            <input type="text" id="edit-profile-city" maxlength="25" placeholder="Ej. Madrid, España"
+                                class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-purple-200 mb-1">Estado / Frase de la suerte</label>
+                        <input type="text" id="edit-profile-bio" maxlength="60" placeholder="¡Hoy canto Bingo seguro! 🍀"
+                            class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <!-- Player Stats Summary -->
+                    <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                        <div class="p-2 rounded-xl bg-pj-950/90 border border-purple-500/20">
+                            <span class="text-purple-300 block text-[10px]">Bingos</span>
+                            <strong id="profile-stat-bingos" class="text-emerald-300 font-black">0</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-pj-950/90 border border-purple-500/20">
+                            <span class="text-purple-300 block text-[10px]">Cartones</span>
+                            <strong id="profile-stat-tickets" class="text-cyan-300 font-black">0</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-pj-950/90 border border-purple-500/20">
+                            <span class="text-purple-300 block text-[10px]">Regalos</span>
+                            <strong id="profile-stat-gifts" class="text-pink-300 font-black">0</strong>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl pj-btn-primary text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios del Perfil
+                    </button>
+                </form>
+            </div>
+
+            <!-- ==================== AUTH SECTION A: PLAYER LOGIN ==================== -->
+            <div id="auth-panel-login" class="space-y-3.5">
+                <!-- Social OAuth Buttons (Google, Facebook, Apple, X) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" onclick="app.socialAuth('google')"
+                        class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-2 shadow transition-transform active:scale-95">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+                        <span>Continuar con Google</span>
+                    </button>
+
+                    <button type="button" onclick="app.socialAuth('facebook')"
+                        class="py-2.5 px-3 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow transition-transform active:scale-95">
+                        <i class="fa-brands fa-facebook text-base"></i>
+                        <span>Continuar con Facebook</span>
+                    </button>
+
+                    <button type="button" onclick="app.socialAuth('apple')"
+                        class="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-black text-white border border-white/15 font-extrabold text-xs flex items-center justify-center gap-2 shadow transition-transform active:scale-95">
+                        <i class="fa-brands fa-apple text-base"></i>
+                        <span>Continuar con Apple</span>
+                    </button>
+
+                    <button type="button" onclick="app.socialAuth('x')"
+                        class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white border border-white/15 font-extrabold text-xs flex items-center justify-center gap-2 shadow transition-transform active:scale-95">
+                        <i class="fa-brands fa-x-twitter text-sm"></i>
+                        <span>Continuar con X</span>
+                    </button>
+                </div>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-purple-500/25"></div>
+                    <span class="flex-shrink mx-3 text-[10px] uppercase tracking-wider text-purple-300 font-bold">o con tu correo</span>
+                    <div class="flex-grow border-t border-purple-500/25"></div>
+                </div>
+
+                <form onsubmit="app.loginWithEmail(event)" class="space-y-2.5">
+                    <input type="email" id="login-email-input" required placeholder="Correo electrónico"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500">
+                    <input type="password" id="login-pass-input" required placeholder="Contraseña"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500">
+                    <button type="submit" class="w-full py-2.5 rounded-xl pj-btn-primary text-white font-black text-xs sm:text-sm shadow-lg">
+                        Entrar a mi Cuenta
+                    </button>
+                </form>
+
+                <div class="pt-2 border-t border-purple-500/20 flex items-center justify-between gap-2">
+                    <button type="button" onclick="app.continueAsGuest()" class="text-xs text-purple-300 hover:text-white font-bold underline">
+                        Seguir como Invitado
+                    </button>
+                    <button type="button" onclick="app.logoutUser()" id="btn-logout-user" class="hidden text-xs text-rose-400 hover:text-rose-300 font-bold">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i>Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== AUTH SECTION B: PLAYER REGISTRATION ==================== -->
+            <div id="auth-panel-register" class="hidden space-y-3">
+                <div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-center text-xs text-amber-200 font-bold">
+                    🎁 Regístrate gratis y recibe <span id="register-welcome-bonus" class="text-amber-300 font-black">1,500</span> monedas de bienvenida
+                </div>
+
+                <!-- Avatar Selector -->
+                <div>
+                    <label class="block text-[11px] font-bold text-purple-200 mb-1">Elige tu Avatar Social</label>
+                    <div class="grid grid-cols-6 gap-1.5 text-center">
+                        <button type="button" onclick="app.selectAvatar('😎')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">😎</button>
+                        <button type="button" onclick="app.selectAvatar('👑')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">👑</button>
+                        <button type="button" onclick="app.selectAvatar('🦊')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🦊</button>
+                        <button type="button" onclick="app.selectAvatar('🦄')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🦄</button>
+                        <button type="button" onclick="app.selectAvatar('🍀')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">🍀</button>
+                        <button type="button" onclick="app.selectAvatar('💎')" class="avatar-opt py-1.5 rounded-xl bg-pj-950 hover:bg-pink-500/30 border border-purple-500/30 text-lg">💎</button>
+                    </div>
+                </div>
+
+                <form onsubmit="app.registerPlayerWithEmail(event)" class="space-y-2.5">
+                    <input type="text" id="reg-player-name" required maxlength="20" placeholder="Nombre de usuario (ej. Ana_Madrid)"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                    <input type="email" id="reg-player-email" required placeholder="Correo electrónico"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                    <input type="password" id="reg-player-pass" required minlength="6" placeholder="Contraseña (mínimo 6 caracteres)"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+                        Crear Cuenta Gratis y Jugar
+                    </button>
+                </form>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="app.socialAuth('google')" class="py-2 px-3 rounded-xl bg-white text-slate-900 font-extrabold text-[11px] flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-google text-rose-600"></i> Registro Google
+                    </button>
+                    <button type="button" onclick="app.socialAuth('facebook')" class="py-2 px-3 rounded-xl bg-[#1877F2] text-white font-extrabold text-[11px] flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-facebook"></i> Registro Facebook
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== AUTH SECTION C: EXCLUSIVE ADMIN REGISTRATION & LOGIN ==================== -->
+            <div id="auth-panel-admin" class="hidden space-y-3">
+                <div class="p-3 rounded-2xl bg-gradient-to-r from-fuchsia-950 to-purple-900 border border-amber-400/40 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">Zona Exclusiva Propietario</span>
+                        <span class="text-xs text-white font-bold">Registro e Inicio de Sesión de Administradores</span>
+                    </div>
+                    <i class="fa-solid fa-shield-halved text-2xl text-amber-400"></i>
+                </div>
+
+                <!-- Sub-toggle between Admin Login and Admin Register -->
+                <div class="flex gap-2 text-xs">
+                    <button type="button" onclick="app.switchAdminAuthSub('login')" id="sub-admin-login-btn" class="flex-1 py-1.5 rounded-xl bg-pink-600 text-white font-black">
+                        Entrar como Admin
+                    </button>
+                    <button type="button" onclick="app.switchAdminAuthSub('register')" id="sub-admin-reg-btn" class="flex-1 py-1.5 rounded-xl bg-pj-950 text-purple-200 font-bold border border-purple-500/30">
+                        Registrar Nuevo Admin
+                    </button>
+                </div>
+
+                <!-- Sub-form 1: Admin Login -->
+                <form id="form-admin-login" onsubmit="app.loginAdminAccount(event)" class="space-y-2.5">
+                    <input type="email" id="admin-login-email" placeholder="Correo del Administrador (o deja vacío para PIN)"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white">
+                    <input type="password" id="admin-login-pass" placeholder="Contraseña Admin o PIN rápido (1234)"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+                        <i class="fa-solid fa-crown mr-1"></i> Acceder al Panel de Administración
+                    </button>
+                </form>
+
+                <!-- Sub-form 2: Register New Administrator -->
+                <form id="form-admin-register" onsubmit="app.registerAdminAccount(event)" class="hidden space-y-2.5">
+                    <input type="text" id="admin-reg-name" required placeholder="Nombre completo del Administrador"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white">
+                    <input type="email" id="admin-reg-email" required placeholder="Correo electrónico corporativo / personal"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white">
+                    <input type="password" id="admin-reg-pass" required minlength="6" placeholder="Contraseña de Administrador (mín. 6)"
+                        class="w-full bg-pj-950 border border-purple-500/30 rounded-xl px-3.5 py-2 text-xs text-white">
+                    <div>
+                        <input type="text" id="admin-reg-masterkey" required placeholder="Clave Maestra Admin (por defecto: ADMIN2026)"
+                            class="w-full bg-pj-950 border border-amber-400/50 rounded-xl px-3.5 py-2 text-xs text-amber-300 font-bold">
+                        <p id="admin-first-hint" class="text-[10px] text-emerald-300 mt-1">
+                            * Si eres el primer administrador en registrarte, se activará automáticamente como Súper Admin Propietario.
+                        </p>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-600 text-white font-black text-xs sm:text-sm shadow-lg">
+                        <i class="fa-solid fa-user-plus mr-1"></i> Completar Registro de Administrador
+                    </button>
+                </form>
+            </div>
+
+            <!-- Current Profile XP Summary -->
+            <div class="p-3 rounded-2xl bg-pj-950/90 border border-purple-500/25 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-extrabold">
+                    <span id="modal-level-label" class="text-cyan-300">Nivel 1 • Estrella PlayJoy</span>
+                    <span id="modal-xp-label" class="text-amber-300">35 / 100 XP</span>
+                </div>
+                <div class="w-full h-2 bg-pj-800 rounded-full overflow-hidden">
+                    <div id="modal-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 via-pink-500 to-amber-400" style="width: 35%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: WINNER CELEBRATION ==================== -->
+    <div id="modal-winner" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="pj-glass rounded-3xl max-w-md w-full p-6 border-2 border-amber-400 text-center space-y-4 shadow-2xl animate-pop-in">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-300 via-pink-500 to-purple-600 mx-auto flex items-center justify-center text-white text-3xl shadow-lg">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+                <span id="winner-modal-badge" class="px-3 py-1 rounded-full bg-pink-500/25 text-pink-300 text-xs font-black uppercase tracking-wider">
+                    ¡PREMIO CANTADO!
+                </span>
+                <h3 id="winner-modal-title" class="text-2xl sm:text-3xl font-black text-white mt-2">
+                    ¡HAS CANTADO BINGO!
+                </h3>
+                <p id="winner-modal-desc" class="text-xs sm:text-sm text-purple-200 mt-1">
+                    ¡Increíble partida! Has ganado monedas y puntos de experiencia.
+                </p>
+            </div>
+            <div class="py-3 px-4 rounded-2xl bg-pj-950 border border-amber-400/40">
+                <div class="text-xs text-purple-300 uppercase font-extrabold">Recompensa Total</div>
+                <div id="winner-modal-prize" class="text-3xl font-black text-amber-400 mt-0.5">+1,500 Monedas</div>
+            </div>
+            <button onclick="app.closeModal('modal-winner')" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">
+                ¡Genial, Seguir Jugando!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== PLAYJOY + FULL ADMIN ENGINE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            GoogleAuthProvider,
+            FacebookAuthProvider,
+            OAuthProvider,
+            signInWithPopup,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            updateProfile,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'playjoy-bingo-social-es';
+        let db = null;
+        let auth = null;
+        let firebaseEnabled = false;
+
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const fbApp = initializeApp(firebaseConfig);
+                db = getFirestore(fbApp);
+                auth = getAuth(fbApp);
+                firebaseEnabled = true;
+            }
+        } catch (err) {
+            console.warn("Modo local activo:", err);
+        }
+
+        const SPANISH_BOTS = [
+            { name: "Carmen_Madrid", avatar: "👑", level: 18 },
+            { name: "Alejandro92", avatar: "😎", level: 14 },
+            { name: "Lucía_Sevilla", avatar: "🦄", level: 22 },
+            { name: "Carlos_Valencia", avatar: "🍀", level: 11 }
+        ];
+
+        const DEFAULT_ROOMS = [
+            { id: 'pj-1', name: 'Sala PlayJoy Clásica', price: 25, maxTickets: 12, line1: 75, line2: 175, bingo: 500, jackpot: 2400, speed: 'classic', active: true, theme: 'pink' },
+            { id: 'pj-2', name: 'Bingo Turbo Fiesta', price: 40, maxTickets: 12, line1: 120, line2: 280, bingo: 800, jackpot: 3800, speed: 'fast', active: true, theme: 'cyan' },
+            { id: 'pj-3', name: 'Sala Bote Millonario', price: 100, maxTickets: 15, line1: 300, line2: 700, bingo: 2000, jackpot: 12500, speed: 'classic', active: true, theme: 'gold' },
+            { id: 'pj-4', name: 'Sala VIP Diamante', price: 250, maxTickets: 18, line1: 750, line2: 1750, bingo: 5000, jackpot: 25000, speed: 'classic', active: true, theme: 'purple' },
+            { id: 'pj-5', name: 'Sala Sol de Ibiza', price: 50, maxTickets: 12, line1: 150, line2: 350, bingo: 1000, jackpot: 4500, speed: 'classic', active: true, theme: 'gold' },
+            { id: 'pj-6', name: 'Bingo Relámpago 2x', price: 60, maxTickets: 12, line1: 180, line2: 420, bingo: 1200, jackpot: 5200, speed: 'fast', active: true, theme: 'pink' },
+            { id: 'pj-7', name: 'Sala Amigos del Bingo', price: 15, maxTickets: 12, line1: 45, line2: 105, bingo: 300, jackpot: 1500, speed: 'classic', active: true, theme: 'cyan' },
+            { id: 'pj-8', name: 'Gran Palacio Real', price: 500, maxTickets: 24, line1: 1500, line2: 3500, bingo: 10000, jackpot: 48000, speed: 'classic', active: true, theme: 'purple' }
+        ];
+
+        const DEFAULT_PACKAGES = [
+            { id: 'pkg-1', coins: 600, xp: 60, price: '1,99 €', tag: 'INICIAL' },
+            { id: 'pkg-2', coins: 1800, xp: 180, price: '4,99 €', tag: 'MÁS VENDIDO' },
+            { id: 'pkg-3', coins: 5500, xp: 550, price: '12,99 €', tag: 'SUPER PACK' },
+            { id: 'pkg-4', coins: 18000, xp: 1800, price: '29,99 €', tag: 'VIP DIAMANTE' }
+        ];
+
+        class PlayJoyBingoApp {
+            constructor() {
+                this.user = null;
+                this.userId = 'pj-' + Math.random().toString(36).substring(2, 9);
+                this.profile = {
+                    name: 'Player_' + Math.floor(100 + Math.random() * 899),
+                    email: '',
+                    city: '',
+                    bio: '¡Listo para cantar Bingo! 🍀',
+                    provider: 'guest',
+                    isAdmin: false,
+                    adminRole: 'none',
+                    avatar: '😎',
+                    balance: 1500,
+                    xp: 35,
+                    level: 1,
+                    totalWon: 0,
+                    bingosWon: 0,
+                    ticketsBought: 0,
+                    giftsSent: 0,
+                    dailyClaimed: false
+                };
+
+                this.config = {
+                    appTitle: 'Bingo Social - Salas en Vivo',
+                    adminPin: '1234',
+                    adminMasterKey: 'ADMIN2026',
+                    directAdminAccess: false,
+                    initialBalance: 1500,
+                    dailyBonusAmount: 500,
+                    countdownSeconds: 30,
+                    botsEnabled: true,
+                    adminsList: [],
+                    rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
+                    shopPackages: JSON.parse(JSON.stringify(DEFAULT_PACKAGES))
+                };
+
+                this.currentView = 'lobby';
+                this.activeRoomId = 'pj-1';
+                this.myTickets = [];
+                this.selectedGiftQty = 1;
+                this.autoDaub = true;
+                this.audioEnabled = true;
+                this.spanishVoice = null;
+                this.audioCtx = null;
+
+                this.gamePhase = 'countdown';
+                this.timeLeft = 30;
+                this.drawnNumbers = [];
+                this.remainingPool = [];
+                this.line1Claimed = false;
+                this.line2Claimed = false;
+                this.bingoClaimed = false;
+                this.botTicketsCount = 3;
+
+                this.secretTapCount = 0;
+                this.secretTapTimer = null;
+                this.gameLoopInterval = null;
+                this.botChatInterval = null;
+                this.mobileRoomTab = 'tickets';
+                this.unreadChatCount = 0;
+                this.deferredInstallPrompt = null;
+                this.initialized = false;
+
+                this.ranking = [
+                    { name: 'Sofía_Bcn', avatar: '💎', level: 27, bingos: 19, won: 42500 },
+                    { name: 'Lucía_Sevilla', avatar: '🦄', level: 22, bingos: 15, won: 34200 },
+                    { name: 'Carmen_Madrid', avatar: '👑', level: 18, bingos: 12, won: 27800 },
+                    { name: 'Alejandro92', avatar: '😎', level: 14, bingos: 9, won: 19400 },
+                    { name: 'Elena_Málaga', avatar: '👑', level: 15, bingos: 7, won: 15600 },
+                    { name: 'Carlos_Valencia', avatar: '🍀', level: 11, bingos: 5, won: 11200 }
+                ];
+
+                this.history = [
+                    { id: 1, room: 'Sala PlayJoy Clásica', winner: '👑 Carmen_Madrid', prize: 500, balls: 56, time: 'Hace 2 min' },
+                    { id: 2, room: 'Sala Bote Millonario', winner: '💎 Sofía_Bcn', prize: 2000, balls: 51, time: 'Hace 6 min' },
+                    { id: 3, room: 'Bingo Turbo Fiesta', winner: '🦄 Lucía_Sevilla', prize: 800, balls: 59, time: 'Hace 11 min' }
+                ];
+            }
+
+            // ==================== PROFILE & MULTI-PROVIDER AUTH ====================
+            openAuthModal(defaultMode = 'profile') {
+                const needed = this.profile.level * 100;
+                const pct = Math.min(100, Math.round((this.profile.xp / needed) * 100));
+                document.getElementById('modal-level-label').textContent = `Nivel ${this.profile.level} • Estrella PlayJoy`;
+                document.getElementById('modal-xp-label').textContent = `${this.profile.xp} / ${needed} XP`;
+                document.getElementById('modal-xp-bar').style.width = pct + '%';
+                document.getElementById('register-welcome-bonus').textContent = Number(this.config.initialBalance).toLocaleString('es-ES');
+
+                // Populate editable profile fields & stats
+                const nameInput = document.getElementById('edit-profile-name');
+                const cityInput = document.getElementById('edit-profile-city');
+                const bioInput = document.getElementById('edit-profile-bio');
+                if (nameInput) nameInput.value = this.profile.name || '';
+                if (cityInput) cityInput.value = this.profile.city || '';
+                if (bioInput) bioInput.value = this.profile.bio || '';
+
+                const statBingos = document.getElementById('profile-stat-bingos');
+                const statTickets = document.getElementById('profile-stat-tickets');
+                const statGifts = document.getElementById('profile-stat-gifts');
+                if (statBingos) statBingos.textContent = this.profile.bingosWon || 0;
+                if (statTickets) statTickets.textContent = this.profile.ticketsBought || 0;
+                if (statGifts) statGifts.textContent = this.profile.giftsSent || 0;
+
+                const providerLabels = {
+                    google: 'Conectado con Google',
+                    facebook: 'Conectado con Facebook',
+                    apple: 'Conectado con Apple',
+                    x: 'Conectado con X',
+                    email: 'Cuenta Registrada (' + (this.profile.email || this.profile.name) + ')',
+                    admin: 'Administrador Verificado (' + this.profile.name + ')',
+                    guest: 'Modo Invitado • Personaliza tu perfil o crea cuenta'
+                };
+                document.getElementById('auth-status-subtitle').textContent = providerLabels[this.profile.provider] || providerLabels.guest;
+                document.getElementById('btn-logout-user').classList.toggle('hidden', this.profile.provider === 'guest');
+
+                const publicTabs = document.getElementById('auth-public-tabs');
+                if (publicTabs) publicTabs.classList.toggle('hidden', defaultMode === 'admin');
+
+                this.switchAuthMode(defaultMode);
+                this.openModal('modal-auth');
+            }
+
+            switchAuthMode(mode) {
+                ['profile', 'login', 'register', 'admin'].forEach(m => {
+                    const panel = document.getElementById('auth-panel-' + m);
+                    if (panel) panel.classList.toggle('hidden', m !== mode);
+                });
+                document.querySelectorAll('.auth-mode-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-authmode') === mode;
+                    if (active) {
+                        btn.className = 'auth-mode-btn py-2 px-2 rounded-xl font-black pj-btn-primary text-white transition-all';
+                    } else {
+                        const isAdm = btn.getAttribute('data-authmode') === 'admin';
+                        btn.className = `auth-mode-btn py-2 px-2 rounded-xl font-bold ${isAdm ? 'text-amber-300' : 'text-purple-200'} hover:text-white transition-all`;
+                    }
+                });
+            }
+
+            async saveEditedProfile(e) {
+                e.preventDefault();
+                const oldName = this.profile.name;
+                const newName = document.getElementById('edit-profile-name').value.trim();
+                const newCity = document.getElementById('edit-profile-city').value.trim();
+                const newBio = document.getElementById('edit-profile-bio').value.trim();
+
+                if (!newName) {
+                    this.showToast('El apodo no puede estar vacío', 'error');
+                    return;
+                }
+
+                this.profile.name = newName;
+                this.profile.city = newCity;
+                this.profile.bio = newBio;
+
+                // Update entry in ranking if present
+                const rankEntry = this.ranking.find(r => r.name === oldName);
+                if (rankEntry) {
+                    rankEntry.name = newName;
+                    rankEntry.avatar = this.profile.avatar;
+                }
+
+                await this.saveProfileToCloud();
+                if (this.currentView === 'ranking') this.renderRanking();
+                this.closeModal('modal-auth');
+                this.playTone('daub');
+                this.showToast(`✅ ¡Perfil actualizado! Hola, ${newName} ${this.profile.avatar}`, 'success');
+            }
+
+            async init() {
+                if (this.initialized) return;
+                this.initialized = true;
+                this.initPWA();
+                this.loadLocalState();
+                this.buildChatMediaPickers();
+                this.initSpanishSpeech();
+                this.initSecretAdminShortcuts();
+                this.renderAll();
+                this.navigate('lobby');
+                this.startEngine();
+                this.addChatLine('Locutor PlayJoy', '¡Bienvenido a Bingo Social! Usa 😀 o GIF para animar la sala.', true);
+                if (firebaseEnabled && auth) {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                        onAuthStateChanged(auth, async (u) => {
+                            if (u) {
+                                this.user = u;
+                                this.userId = u.uid;
+                                await this.syncFromCloud();
+                                this.listenGlobalConfig();
+                            }
+                        });
+                    } catch (e) {
+                        console.warn('Iniciando con almacenamiento local:', e);
+                    }
+                }
+            }
+
+            switchAdminAuthSub(sub) {
+                document.getElementById('form-admin-login').classList.toggle('hidden', sub !== 'login');
+                document.getElementById('form-admin-register').classList.toggle('hidden', sub !== 'register');
+                document.getElementById('sub-admin-login-btn').className = sub === 'login'
+                    ? 'flex-1 py-1.5 rounded-xl bg-pink-600 text-white font-black'
+                    : 'flex-1 py-1.5 rounded-xl bg-pj-950 text-purple-200 font-bold border border-purple-500/30';
+                document.getElementById('sub-admin-reg-btn').className = sub === 'register'
+                    ? 'flex-1 py-1.5 rounded-xl bg-pink-600 text-white font-black'
+                    : 'flex-1 py-1.5 rounded-xl bg-pj-950 text-purple-200 font-bold border border-purple-500/30';
+            }
+
+            selectAvatar(emoji) {
+                this.profile.avatar = emoji;
+                const el = document.getElementById('user-avatar-emoji');
+                if (el) el.textContent = emoji;
+                document.querySelectorAll('.avatar-opt').forEach(btn => {
+                    btn.classList.toggle('ring-2', btn.textContent.trim() === emoji);
+                    btn.classList.toggle('ring-pink-400', btn.textContent.trim() === emoji);
+                });
+            }
+
+            async socialAuth(provider) {
+                const labels = { google: 'Google', facebook: 'Facebook', apple: 'Apple', x: 'X' };
+                if (firebaseEnabled && auth) {
+                    try {
+                        let prov = null;
+                        if (provider === 'google') prov = new GoogleAuthProvider();
+                        else if (provider === 'facebook') prov = new FacebookAuthProvider();
+                        else if (provider === 'apple') prov = new OAuthProvider('apple.com');
+                        else if (provider === 'x') prov = new OAuthProvider('twitter.com');
+
+                        const res = await signInWithPopup(auth, prov);
+                        if (res && res.user) {
+                            this.profile.name = res.user.displayName || `${labels[provider]}_Player`;
+                            this.profile.email = res.user.email || '';
+                            this.profile.provider = provider;
+                            await this.saveProfileToCloud();
+                            this.closeModal('modal-auth');
+                            this.showToast(`¡Conectado con ${labels[provider]} como ${this.profile.name}!`, 'success');
+                            return;
+                        }
+                    } catch (err) {
+                        console.warn('OAuth fallback local:', err);
+                    }
+                }
+                this.profile.name = `${labels[provider]}_${Math.floor(100 + Math.random() * 899)}`;
+                this.profile.provider = provider;
+                await this.saveProfileToCloud();
+                this.closeModal('modal-auth');
+                this.showToast(`¡Sesión iniciada con ${labels[provider]}!`, 'success');
+            }
+
+            async loginWithEmail(e) {
+                e.preventDefault();
+                const email = document.getElementById('login-email-input').value.trim();
+                const pass = document.getElementById('login-pass-input').value;
+                if (firebaseEnabled && auth) {
+                    try {
+                        const cred = await signInWithEmailAndPassword(auth, email, pass);
+                        this.profile.email = email;
+                        this.profile.name = cred.user.displayName || email.split('@')[0];
+                        this.profile.provider = 'email';
+                        await this.saveProfileToCloud();
+                        this.closeModal('modal-auth');
+                        this.showToast(`¡Bienvenido de nuevo, ${this.profile.name}!`, 'success');
+                        return;
+                    } catch (err) {
+                        this.showToast('Error al iniciar sesión: ' + err.message, 'error');
+                        return;
+                    }
+                }
+                this.profile.email = email;
+                this.profile.name = email.split('@')[0];
+                this.profile.provider = 'email';
+                await this.saveProfileToCloud();
+                this.closeModal('modal-auth');
+                this.showToast(`¡Bienvenido, ${this.profile.name}!`, 'success');
+            }
+
+            async registerPlayerWithEmail(e) {
+                e.preventDefault();
+                const name = document.getElementById('reg-player-name').value.trim();
+                const email = document.getElementById('reg-player-email').value.trim();
+                const pass = document.getElementById('reg-player-pass').value;
+                if (firebaseEnabled && auth) {
+                    try {
+                        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                        await updateProfile(cred.user, { displayName: name });
+                    } catch (err) {
+                        this.showToast('No se pudo crear la cuenta: ' + err.message, 'error');
+                        return;
+                    }
+                }
+                this.profile.name = name;
+                this.profile.email = email;
+                this.profile.provider = 'email';
+                this.profile.balance += Number(this.config.initialBalance || 1500);
+                await this.saveProfileToCloud();
+                this.closeModal('modal-auth');
+                this.showToast(`🎉 ¡Cuenta creada para ${name}! +${this.config.initialBalance} monedas`, 'success');
+            }
+
+            continueAsGuest() {
+                this.closeModal('modal-auth');
+                this.showToast('Continuando en modo invitado', 'info');
+            }
+
+            async logoutUser() {
+                if (firebaseEnabled && auth) {
+                    try { await signOut(auth); } catch (_) {}
+                }
+                this.profile.provider = 'guest';
+                this.profile.isAdmin = false;
+                this.saveLocalState();
+                this.updateHeaderUI();
+                this.closeModal('modal-auth');
+                this.showToast('Sesión cerrada', 'info');
+            }
+
+            // ==================== SECRET ADMIN ACCESS & TEAM ====================
+            handleSecretLogoTap() {
+                this.secretTapCount++;
+                clearTimeout(this.secretTapTimer);
+                this.secretTapTimer = setTimeout(() => { this.secretTapCount = 0; }, 1400);
+                if (this.secretTapCount >= 5) {
+                    this.secretTapCount = 0;
+                    this.triggerSecretAdminAccess();
+                }
+            }
+
+            initSecretAdminShortcuts() {
+                window.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+                        e.preventDefault();
+                        this.triggerSecretAdminAccess();
+                    }
+                });
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('admin') === '1') {
+                    setTimeout(() => this.triggerSecretAdminAccess(), 300);
+                }
+            }
+
+            triggerSecretAdminAccess() {
+                if (this.profile.isAdmin || this.config.directAdminAccess) {
+                    this.navigate('admin');
+                } else {
+                    this.openAuthModal('admin');
+                }
+            }
+
+            async loginAdminAccount(e) {
+                e.preventDefault();
+                const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
+                const pass = document.getElementById('admin-login-pass').value.trim();
+                const found = (this.config.adminsList || []).find(a => a.email.toLowerCase() === email && a.pass === pass);
+                if (pass === this.config.adminPin || found) {
+                    this.profile.isAdmin = true;
+                    this.profile.provider = 'admin';
+                    if (found) this.profile.name = found.name;
+                    await this.saveProfileToCloud();
+                    this.closeModal('modal-auth');
+                    this.navigate('admin');
+                    this.showToast('👑 Acceso de Administrador concedido', 'success');
+                } else {
+                    this.showToast('PIN o credenciales de Administrador incorrectas', 'error');
+                }
+            }
+
+            async registerAdminAccount(e) {
+                e.preventDefault();
+                const name = document.getElementById('admin-reg-name').value.trim();
+                const email = document.getElementById('admin-reg-email').value.trim();
+                const pass = document.getElementById('admin-reg-pass').value;
+                const key = document.getElementById('admin-reg-masterkey').value.trim();
+                const isFirst = !this.config.adminsList || this.config.adminsList.length === 0;
+
+                if (!isFirst && key !== this.config.adminMasterKey) {
+                    this.showToast('Clave Maestra de Administrador incorrecta', 'error');
+                    return;
+                }
+                if (!this.config.adminsList) this.config.adminsList = [];
+                this.config.adminsList.push({
+                    name,
+                    email,
+                    pass,
+                    role: isFirst ? 'Súper Admin Propietario' : 'Administrador',
+                    createdAt: new Date().toLocaleDateString('es-ES')
+                });
+                this.profile.isAdmin = true;
+                this.profile.name = name;
+                this.profile.email = email;
+                this.profile.provider = 'admin';
+                await this.saveConfigToCloud();
+                await this.saveProfileToCloud();
+                this.closeModal('modal-auth');
+                this.navigate('admin');
+                this.showToast(`👑 Administrador registrado: ${name}`, 'success');
+            }
+
+            // ==================== NAVIGATION & RENDERING ====================
+            navigate(view) {
+                if (view === 'admin' && !this.profile.isAdmin && !this.config.directAdminAccess) {
+                    this.openAuthModal('admin');
+                    return;
+                }
+                if (view !== 'room') {
+                    this.stopSpeechNarration();
+                }
+                this.currentView = view;
+                ['lobby', 'room', 'shop', 'ranking', 'achievements', 'admin'].forEach(v => {
+                    const el = document.getElementById('view-' + v);
+                    if (el) el.classList.toggle('hidden', v !== view);
+                });
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-nav') === view;
+                    btn.classList.toggle('pj-btn-primary', active);
+                    btn.classList.toggle('text-white', active);
+                    btn.classList.toggle('text-purple-200', !active);
+                });
+                if (view === 'lobby') this.renderLobby();
+                if (view === 'room') this.renderRoom();
+                if (view === 'shop') this.renderShop();
+                if (view === 'ranking') this.renderRanking();
+                if (view === 'achievements') this.renderAchievements();
+                if (view === 'admin') this.renderAdminPanel();
+            }
+
+            renderAll() {
+                this.updateHeaderUI();
+                this.renderLobby();
+                this.renderRoom();
+                this.renderShop();
+                this.renderRanking();
+                this.renderAchievements();
+            }
+
+            updateHeaderUI() {
+                const titleEl = document.getElementById('header-app-title');
+                const appTitle = this.config.appTitle || 'Bingo Social - Salas en Vivo';
+                if (titleEl) titleEl.textContent = appTitle;
+                document.title = appTitle;
+                document.getElementById('user-balance-display').textContent = Number(this.profile.balance).toLocaleString('es-ES');
+                document.getElementById('user-name-display').textContent = this.profile.name;
+                document.getElementById('user-avatar-emoji').textContent = this.profile.avatar || '😎';
+                document.getElementById('user-level-badge').textContent = 'Nv.' + this.profile.level;
+                const needed = this.profile.level * 100;
+                const pct = Math.min(100, Math.round((this.profile.xp / needed) * 100));
+                document.getElementById('header-xp-bar').style.width = pct + '%';
+                document.getElementById('daily-dot').classList.toggle('hidden', !!this.profile.dailyClaimed);
+                const onlineBadge = document.getElementById('online-count-badge');
+                if (onlineBadge) {
+                    const activeRoomsCount = this.config.rooms.filter(r => r.active !== false).length;
+                    const onlinePlayers = this.config.botsEnabled ? (1 + activeRoomsCount * 3) : 1;
+                    onlineBadge.textContent = `${onlinePlayers} jugando`;
+                }
+            }
+
+            renderLobby() {
+                const grid = document.getElementById('rooms-grid');
+                if (!grid) return;
+                const activeRooms = this.config.rooms.filter(r => r.active !== false);
+                const totalJackpot = activeRooms.reduce((sum, r) => sum + Number(r.jackpot || 0), 0);
+                document.getElementById('lobby-total-jackpot').textContent = totalJackpot.toLocaleString('es-ES') + ' 🪙';
+
+                const themeGradients = {
+                    pink: 'from-pink-600/30 to-purple-900/60 border-pink-400/40',
+                    cyan: 'from-cyan-600/30 to-indigo-900/60 border-cyan-400/40',
+                    gold: 'from-amber-500/30 to-orange-950/60 border-amber-400/50',
+                    purple: 'from-fuchsia-600/30 to-violet-950/60 border-fuchsia-400/40'
+                };
+
+                grid.innerHTML = activeRooms.map((room, idx) => {
+                    const grad = themeGradients[room.theme] || themeGradients.pink;
+                    const botsInRoom = this.config.botsEnabled ? Math.min(SPANISH_BOTS.length, 2 + ((idx + this.drawnNumbers.length) % 3)) : 0;
+                    const playersOnline = 1 + botsInRoom;
+                    return `
+                        <div class="pj-glass rounded-3xl p-4 bg-gradient-to-br ${grad} flex flex-col justify-between gap-3 hover:scale-[1.02] transition-transform">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-pj-950/80 text-cyan-300 text-[10px] font-extrabold">
+                                        <i class="fa-solid fa-users mr-1"></i>${playersOnline} jugadores
+                                    </span>
+                                    <span class="text-[11px] font-black text-amber-300">Máx. ${room.maxTickets || 12} cartones</span>
+                                </div>
+                                <h4 class="text-lg font-black text-white leading-tight">${room.name}</h4>
+                                <div class="p-2.5 rounded-2xl bg-pj-950/80 border border-amber-400/30 flex items-center justify-between">
+                                    <span class="text-[11px] text-amber-200 font-bold">Bote Sala</span>
+                                    <span class="text-sm font-black text-amber-400">${Number(room.jackpot).toLocaleString('es-ES')} 🪙</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                                    <div class="p-1.5 rounded-xl bg-pj-950/70">
+                                        <span class="block text-[9px] text-purple-300">1 Línea</span>
+                                        <strong class="text-cyan-300 font-black">${room.line1}</strong>
+                                    </div>
+                                    <div class="p-1.5 rounded-xl bg-pj-950/70">
+                                        <span class="block text-[9px] text-purple-300">2 Líneas</span>
+                                        <strong class="text-pink-300 font-black">${room.line2}</strong>
+                                    </div>
+                                    <div class="p-1.5 rounded-xl bg-pj-950/70">
+                                        <span class="block text-[9px] text-purple-300">Bingo</span>
+                                        <strong class="text-amber-400 font-black">${room.bingo}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="app.enterRoom('${room.id}')" class="w-full py-2.5 rounded-2xl pj-btn-primary text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg">
+                                <span>Entrar • Cartón ${room.price} 🪙</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            getActiveRoom() {
+                return this.config.rooms.find(r => r.id === this.activeRoomId) || this.config.rooms[0];
+            }
+
+            enterRoom(roomId) {
+                if (this.activeRoomId !== roomId) {
+                    this.activeRoomId = roomId;
+                    this.myTickets = [];
+                    this.resetRound();
+                }
+                this.navigate('room');
+            }
+
+            // ==================== 90-BALL SPANISH TICKET & GAME ENGINE ====================
+            generateSpanishTicket() {
+                const grid = Array.from({ length: 3 }, () => Array(9).fill(null));
+                const colRanges = [
+                    [1, 9], [10, 19], [20, 29], [30, 39], [40, 49],
+                    [50, 59], [60, 69], [70, 79], [80, 90]
+                ];
+                const colCounts = Array(9).fill(1);
+                let extra = 6;
+                while (extra > 0) {
+                    const c = Math.floor(Math.random() * 9);
+                    if (colCounts[c] < 3) {
+                        colCounts[c]++;
+                        extra--;
+                    }
+                }
+                const rowCounts = [0, 0, 0];
+                for (let c = 0; c < 9; c++) {
+                    const [min, max] = colRanges[c];
+                    const pool = [];
+                    for (let n = min; n <= max; n++) pool.push(n);
+                    pool.sort(() => Math.random() - 0.5);
+                    const picked = pool.slice(0, colCounts[c]).sort((a, b) => a - b);
+
+                    const rows = [0, 1, 2].sort((a, b) => rowCounts[a] - rowCounts[b] || (Math.random() - 0.5));
+                    const chosenRows = rows.slice(0, colCounts[c]).sort((a, b) => a - b);
+                    chosenRows.forEach((r, i) => {
+                        grid[r][c] = picked[i];
+                        rowCounts[r]++;
+                    });
+                }
+                return {
+                    id: 'T-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
+                    grid,
+                    daubed: new Set(),
+                    fromGift: null
+                };
+            }
+
+            buyTickets(qty) {
+                const room = this.getActiveRoom();
+                const maxAllowed = Number(room.maxTickets || 12);
+                const available = maxAllowed - this.myTickets.length;
+                if (available <= 0) {
+                    this.showToast(`Ya tienes el máximo de ${maxAllowed} cartones en esta sala`, 'info');
+                    return;
+                }
+                const count = Math.min(qty, available);
+                const totalCost = count * Number(room.price);
+                if (this.profile.balance < totalCost) {
+                    this.showToast('No tienes suficientes monedas. ¡Recoge tu bono o visita la tienda!', 'error');
+                    return;
+                }
+                this.profile.balance -= totalCost;
+                this.profile.ticketsBought = (this.profile.ticketsBought || 0) + count;
+                this.addXP(count * 8);
+                for (let i = 0; i < count; i++) {
+                    const t = this.generateSpanishTicket();
+                    if (this.autoDaub) {
+                        t.grid.flat().forEach(n => {
+                            if (n && this.drawnNumbers.includes(n)) t.daubed.add(n);
+                        });
+                    }
+                    this.myTickets.push(t);
+                }
+                this.playTone('buy');
+                this.vibrateDevice([25, 30, 40]);
+                this.saveProfileToCloud();
+                this.renderRoom();
+                this.showToast(`🎫 ¡Compraste ${count} cartón(es)!`, 'success');
+            }
+
+            buyMaxTickets() {
+                const room = this.getActiveRoom();
+                const maxAllowed = Number(room.maxTickets || 12);
+                const remaining = maxAllowed - this.myTickets.length;
+                if (remaining > 0) this.buyTickets(remaining);
+            }
+
+            toggleAutoDaub(val) {
+                this.autoDaub = val;
+                if (val) {
+                    this.myTickets.forEach(t => {
+                        t.grid.flat().forEach(n => {
+                            if (n && this.drawnNumbers.includes(n)) t.daubed.add(n);
+                        });
+                    });
+                    this.checkMyWins();
+                    this.renderTickets();
+                }
+            }
+
+            daubNumber(ticketIdx, num) {
+                if (!num || !this.drawnNumbers.includes(num)) return;
+                const ticket = this.myTickets[ticketIdx];
+                if (!ticket) return;
+                ticket.daubed.add(num);
+                this.playTone('daub');
+                this.vibrateDevice(18);
+                this.checkMyWins();
+                this.renderTickets();
+            }
+
+            // ==================== GIFT TICKETS BETWEEN USERS ====================
+            openGiftTicketModal() {
+                const room = this.getActiveRoom();
+                const chips = document.getElementById('gift-room-players-chips');
+                if (chips) {
+                    const roomBots = this.config.botsEnabled ? SPANISH_BOTS.slice(0, 3) : [];
+                    chips.innerHTML = roomBots.length > 0
+                        ? roomBots.map(b => `
+                            <button type="button" onclick="document.getElementById('gift-recipient-input').value='${b.name}'"
+                                class="px-2.5 py-1 rounded-full bg-pj-950 hover:bg-pink-600/40 border border-purple-500/30 text-[11px] font-bold text-white">
+                                ${b.avatar} ${b.name}
+                            </button>
+                        `).join('')
+                        : `<span class="text-[11px] text-purple-300">Escribe el nombre del jugador en la sala</span>`;
+                }
+                this.selectGiftTicketQty(1);
+                this.openModal('modal-gift-ticket');
+            }
+
+            selectGiftTicketQty(qty) {
+                this.selectedGiftQty = qty;
+                const room = this.getActiveRoom();
+                const cost = qty * Number(room.price);
+                document.getElementById('gift-total-cost-label').textContent = `${cost.toLocaleString('es-ES')} monedas`;
+                document.querySelectorAll('.gift-qty-btn').forEach(btn => {
+                    const active = Number(btn.getAttribute('data-giftqty')) === qty;
+                    btn.className = active
+                        ? 'gift-qty-btn py-2 rounded-xl bg-pink-600 text-white font-black text-xs'
+                        : 'gift-qty-btn py-2 rounded-xl bg-pj-950 text-purple-200 border border-purple-500/30 font-bold text-xs';
+                });
+            }
+
+            sendTicketGift(e) {
+                e.preventDefault();
+                const recipient = document.getElementById('gift-recipient-input').value.trim();
+                const msg = document.getElementById('gift-message-input').value.trim() || '¡Mucha suerte con estos cartones! 🍀';
+                const room = this.getActiveRoom();
+                const qty = this.selectedGiftQty || 1;
+                const cost = qty * Number(room.price);
+
+                if (!recipient) return;
+                if (this.profile.balance < cost) {
+                    this.showToast('No tienes suficientes monedas para enviar este regalo', 'error');
+                    return;
+                }
+
+                this.profile.balance -= cost;
+                this.profile.giftsSent = (this.profile.giftsSent || 0) + qty;
+                this.addXP(qty * 15);
+                this.saveProfileToCloud();
+                this.closeModal('modal-gift-ticket');
+                this.playTone('win');
+
+                this.addChatLine(
+                    '🎁 Regalo en Sala',
+                    `${this.profile.avatar} ${this.profile.name} regaló ${qty} cartón(es) a ${recipient}: "${msg}"`,
+                    true
+                );
+                this.showToast(`🎁 ¡Enviaste ${qty} cartón(es) de regalo a ${recipient}!`, 'success');
+            }
+
+            // ==================== GAME LOOP & CALLER ====================
+            startEngine() {
+                clearInterval(this.gameLoopInterval);
+                this.resetRound();
+                this.gameLoopInterval = setInterval(() => this.tick(), 1500);
+            }
+
+            resetRound() {
+                this.gamePhase = 'countdown';
+                this.timeLeft = Number(this.config.countdownSeconds || 30);
+                this.drawnNumbers = [];
+                this.remainingPool = Array.from({ length: 90 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+                this.line1Claimed = false;
+                this.line2Claimed = false;
+                this.bingoClaimed = false;
+                this.myTickets.forEach(t => t.daubed.clear());
+                this.renderRoom();
+            }
+
+            tick() {
+                if (this.gamePhase === 'countdown') {
+                    this.timeLeft = Math.max(0, this.timeLeft - 2);
+                    const ballNum = document.getElementById('current-ball-number');
+                    const phaseTxt = document.getElementById('caller-phase-text');
+                    const mBallNum = document.getElementById('mobile-current-ball-number');
+                    const mPhaseTxt = document.getElementById('mobile-caller-phase-text');
+                    if (ballNum) ballNum.textContent = this.timeLeft + 's';
+                    if (phaseTxt) phaseTxt.textContent = '¡Compra tus cartones!';
+                    if (mBallNum) mBallNum.textContent = this.timeLeft + 's';
+                    if (mPhaseTxt) mPhaseTxt.textContent = '¡Compra cartones!';
+                    if (this.timeLeft <= 0) {
+                        this.gamePhase = 'playing';
+                        this.addChatLine('Locutor PlayJoy', '¡Comienza el sorteo! ¡Mucha suerte a todos!', true);
+                    }
+                    return;
+                }
+
+                if (this.gamePhase === 'playing') {
+                    if (this.remainingPool.length === 0 || this.bingoClaimed) {
+                        this.resetRound();
+                        return;
+                    }
+                    const nextBall = this.remainingPool.pop();
+                    this.drawnNumbers.push(nextBall);
+                    this.onBallDrawn(nextBall);
+                }
+            }
+
+            onBallDrawn(num) {
+                const ballNum = document.getElementById('current-ball-number');
+                const phaseTxt = document.getElementById('caller-phase-text');
+                const drawnCnt = document.getElementById('balls-drawn-count');
+                const mBallNum = document.getElementById('mobile-current-ball-number');
+                const mPhaseTxt = document.getElementById('mobile-caller-phase-text');
+                const mDrawnCnt = document.getElementById('mobile-balls-drawn-count');
+                if (ballNum) ballNum.textContent = num;
+                if (phaseTxt) phaseTxt.textContent = '¡Bola cantada!';
+                if (drawnCnt) drawnCnt.textContent = this.drawnNumbers.length;
+                if (mBallNum) mBallNum.textContent = num;
+                if (mPhaseTxt) mPhaseTxt.textContent = '¡Bola cantada!';
+                if (mDrawnCnt) mDrawnCnt.textContent = this.drawnNumbers.length;
+
+                const recent = this.drawnNumbers.slice(-4).reverse();
+                const recentHtml = recent.map((b, i) => `
+                    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full ${i === 0 ? 'pj-ball-pink text-white' : 'pj-ball-white text-slate-900'} flex items-center justify-center text-[10px] sm:text-[11px] font-black">
+                        ${b}
+                    </span>
+                `).join('');
+                const recentRow = document.getElementById('recent-balls-row');
+                const mRecentRow = document.getElementById('mobile-recent-balls-row');
+                if (recentRow) recentRow.innerHTML = recentHtml;
+                if (mRecentRow) mRecentRow.innerHTML = recentHtml;
+
+                const isInActiveRoom = this.currentView === 'room' && !!this.activeRoomId;
+                if (isInActiveRoom) {
+                    this.speakSpanish(String(num));
+                    this.playTone('ball');
+                }
+
+                if (this.autoDaub) {
+                    this.myTickets.forEach(t => {
+                        if (t.grid.flat().includes(num)) t.daubed.add(num);
+                    });
+                }
+
+                this.checkMyWins();
+                this.simulateBotsProgress();
+                if (this.currentView === 'room') this.renderTickets();
+            }
+
+            checkMyWins() {
+                const room = this.getActiveRoom();
+                let nearWin = false;
+
+                this.myTickets.forEach(t => {
+                    let completedRows = 0;
+                    t.grid.forEach(row => {
+                        const nums = row.filter(n => n !== null);
+                        const hits = nums.filter(n => t.daubed.has(n)).length;
+                        if (hits === 5) completedRows++;
+                        if (hits === 4) nearWin = true;
+                    });
+
+                    if (completedRows >= 1 && !this.line1Claimed) {
+                        this.line1Claimed = true;
+                        this.awardPlayerWin('¡1 LÍNEA CANTADA!', Number(room.line1), 40);
+                    }
+                    if (completedRows >= 2 && !this.line2Claimed) {
+                        this.line2Claimed = true;
+                        this.awardPlayerWin('¡2 LÍNEAS CANTADAS!', Number(room.line2), 80);
+                    }
+                    if (completedRows === 3 && !this.bingoClaimed) {
+                        this.bingoClaimed = true;
+                        const totalPrize = Number(room.bingo) + (this.drawnNumbers.length <= 55 ? Number(room.jackpot) : 0);
+                        this.profile.bingosWon = (this.profile.bingosWon || 0) + 1;
+                        this.history.unshift({
+                            id: Date.now(),
+                            room: room.name,
+                            winner: `${this.profile.avatar} ${this.profile.name}`,
+                            prize: totalPrize,
+                            balls: this.drawnNumbers.length,
+                            time: 'Ahora mismo'
+                        });
+                        this.awardPlayerWin('¡HAS CANTADO BINGO!', totalPrize, 200);
+                    }
+                });
+
+                const nearBadge = document.getElementById('near-win-banner');
+                const mNearBadge = document.getElementById('mobile-near-win-banner');
+                if (nearBadge) nearBadge.classList.toggle('hidden', !nearWin);
+                if (mNearBadge) mNearBadge.classList.toggle('hidden', !nearWin);
+            }
+
+            awardPlayerWin(title, coins, xp) {
+                this.profile.balance += coins;
+                this.profile.totalWon = (this.profile.totalWon || 0) + coins;
+                this.addXP(xp);
+                this.saveProfileToCloud();
+                this.playTone('win');
+                this.vibrateDevice([60, 40, 80, 40, 120]);
+                this.launchConfetti();
+
+                document.getElementById('winner-modal-title').textContent = title;
+                document.getElementById('winner-modal-prize').textContent = `+${coins.toLocaleString('es-ES')} Monedas`;
+                this.openModal('modal-winner');
+                this.addChatLine('🏆 ¡PREMIO!', `${this.profile.avatar} ${this.profile.name} cantó ${title} (+${coins} monedas)`, true);
+            }
+
+            simulateBotsProgress() {
+                if (!this.config.botsEnabled || SPANISH_BOTS.length === 0) return;
+                const room = this.getActiveRoom();
+                const activeBots = SPANISH_BOTS.slice(0, 3);
+                const bot = activeBots[Math.floor(Math.random() * activeBots.length)];
+
+                if (!this.line1Claimed && this.drawnNumbers.length >= 26 && Math.random() < 0.08) {
+                    this.line1Claimed = true;
+                    this.addChatLine('Locutor PlayJoy', `🎉 ${bot.avatar} ${bot.name} ha cantado 1 Línea (+${room.line1} monedas)`, true);
+                } else if (!this.line2Claimed && this.drawnNumbers.length >= 42 && Math.random() < 0.07) {
+                    this.line2Claimed = true;
+                    this.addChatLine('Locutor PlayJoy', `🔥 ${bot.avatar} ${bot.name} ha cantado 2 Líneas (+${room.line2} monedas)`, true);
+                } else if (!this.bingoClaimed && this.drawnNumbers.length >= 58 && Math.random() < 0.06) {
+                    this.bingoClaimed = true;
+                    this.history.unshift({
+                        id: Date.now(),
+                        room: room.name,
+                        winner: `${bot.avatar} ${bot.name}`,
+                        prize: room.bingo,
+                        balls: this.drawnNumbers.length,
+                        time: 'Hace un momento'
+                    });
+                    this.addChatLine('🏆 ¡BINGO!', `${bot.avatar} ${bot.name} ha cantado BINGO en la bola ${this.drawnNumbers.length}!`, true);
+                } else if (Math.random() < 0.05) {
+                    const reactions = [
+                        { type: 'text', text: '¡Vamos esa bola de la suerte! 🍀🎱' },
+                        { type: 'text', text: '¡A 1 número de línea! 😱🔥' },
+                        { type: 'gif', gifId: 'luck' },
+                        { type: 'gif', gifId: 'clap' },
+                        { type: 'gif', gifId: 'nervous' }
+                    ];
+                    const pick = reactions[Math.floor(Math.random() * reactions.length)];
+                    if (pick.type === 'gif') {
+                        this.addChatGif(`${bot.avatar} ${bot.name}`, pick.gifId);
+                    } else {
+                        this.addChatLine(`${bot.avatar} ${bot.name}`, pick.text, false);
+                    }
+                }
+            }
+
+            renderRoom() {
+                const room = this.getActiveRoom();
+                if (!room) return;
+                const roomIdx = Math.max(0, this.config.rooms.findIndex(r => r.id === room.id));
+                const botsInRoom = this.config.botsEnabled ? Math.min(SPANISH_BOTS.length, 2 + (roomIdx % 3)) : 0;
+                document.getElementById('room-title').textContent = room.name;
+                document.getElementById('room-price-label').textContent = room.price + ' 🪙';
+                const playersLabel = document.getElementById('room-players-label');
+                if (playersLabel) playersLabel.textContent = String(1 + botsInRoom);
+                document.getElementById('room-prize-line1').textContent = room.line1;
+                document.getElementById('room-prize-line2').textContent = room.line2;
+                document.getElementById('room-prize-bingo').textContent = room.bingo;
+                document.getElementById('room-prize-jackpot').textContent = Number(room.jackpot).toLocaleString('es-ES');
+                this.renderTickets();
+            }
+
+            renderTickets() {
+                const container = document.getElementById('my-tickets-container');
+                const room = this.getActiveRoom();
+                const maxAllowed = Number(room.maxTickets || 12);
+                document.getElementById('my-tickets-count-label').textContent = `${this.myTickets.length} / ${maxAllowed}`;
+                const mTicketsBadge = document.getElementById('mobile-tab-tickets-badge');
+                if (mTicketsBadge) mTicketsBadge.textContent = this.myTickets.length;
+
+                if (!container) return;
+                if (this.myTickets.length === 0) {
+                    container.innerHTML = `
+                        <div class="md:col-span-2 pj-glass rounded-3xl p-8 text-center space-y-3 border border-dashed border-purple-400/40">
+                            <div class="text-4xl">🎫</div>
+                            <h4 class="text-lg font-black text-white">Aún no tienes cartones en esta sala</h4>
+                            <p class="text-xs text-purple-200 max-w-md mx-auto">Compra de 1 a ${maxAllowed} cartones para participar en el sorteo en vivo.</p>
+                            <button onclick="app.buyTickets(3)" class="px-5 py-2.5 rounded-2xl pj-btn-primary text-white font-black text-xs shadow-lg">
+                                Comprar Pack de 3 Cartones (${room.price * 3} 🪙)
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.myTickets.map((t, tIdx) => `
+                    <div class="pj-glass rounded-2xl p-3 border border-pink-400/30 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] font-extrabold text-purple-200">
+                            <span>Cartón #${tIdx + 1} • ${t.id}</span>
+                            <span class="text-cyan-300">${t.daubed.size}/15 aciertos</span>
+                        </div>
+                        <div class="grid grid-cols-9 gap-1 bg-pj-950/90 p-1.5 rounded-xl border border-purple-500/20">
+                            ${t.grid.map(row => row.map(cell => {
+                                if (!cell) {
+                                    return `<div class="h-9 sm:h-8 rounded-lg bg-purple-900/30"></div>`;
+                                }
+                                const isDaubed = t.daubed.has(cell);
+                                return `
+                                    <button onclick="app.daubNumber(${tIdx}, ${cell})"
+                                        class="h-9 sm:h-8 rounded-lg font-black text-xs transition-all active:scale-90 ${isDaubed ? 'daubed-cell' : 'bg-white text-slate-900 hover:bg-pink-100'}">
+                                        ${cell}
+                                    </button>
+                                `;
+                            }).join('')).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // ==================== SHOP, RANKING, ACHIEVEMENTS & ADMIN ====================
+            renderShop() {
+                const grid = document.getElementById('shop-packages-grid');
+                if (!grid) return;
+                grid.innerHTML = this.config.shopPackages.map(pkg => `
+                    <div class="pj-glass rounded-3xl p-5 border border-amber-400/30 text-center space-y-3 flex flex-col justify-between">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-[10px] font-black">${pkg.tag}</span>
+                            <div class="text-3xl font-black text-amber-400 mt-3">${Number(pkg.coins).toLocaleString('es-ES')} 🪙</div>
+                            <div class="text-xs font-bold text-cyan-300 mt-1">+${pkg.xp} XP</div>
+                        </div>
+                        <button onclick="app.buyCoinPackage(${pkg.coins}, ${pkg.xp})" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow">
+                            Obtener (${pkg.price})
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            buyCoinPackage(coins, xp) {
+                this.profile.balance += Number(coins);
+                this.addXP(Number(xp));
+                this.saveProfileToCloud();
+                this.playTone('win');
+                this.showToast(`🪙 ¡Recibiste ${Number(coins).toLocaleString('es-ES')} monedas!`, 'success');
+            }
+
+            renderRanking() {
+                const list = document.getElementById('ranking-list');
+                const hist = document.getElementById('history-list');
+                if (list) {
+                    const combined = [...this.ranking];
+                    if (!combined.some(r => r.name === this.profile.name)) {
+                        combined.push({
+                            name: this.profile.name,
+                            avatar: this.profile.avatar,
+                            level: this.profile.level,
+                            bingos: this.profile.bingosWon || 0,
+                            won: this.profile.totalWon || 0
+                        });
+                    }
+                    combined.sort((a, b) => b.won - a.won);
+                    list.innerHTML = combined.slice(0, 8).map((r, idx) => `
+                        <div class="flex items-center justify-between p-2.5 rounded-2xl bg-pj-950/80 border border-purple-500/20 text-xs">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-amber-400/20 text-amber-300 font-black flex items-center justify-center">${idx + 1}</span>
+                                <span class="text-base">${r.avatar}</span>
+                                <div>
+                                    <div class="font-black text-white">${r.name}</div>
+                                    <div class="text-[10px] text-cyan-300">Nivel ${r.level} • ${r.bingos} Bingos</div>
+                                </div>
+                            </div>
+                            <span class="font-black text-amber-400">${Number(r.won).toLocaleString('es-ES')} 🪙</span>
+                        </div>
+                    `).join('');
+                }
+                if (hist) {
+                    hist.innerHTML = this.history.slice(0, 8).map(h => `
+                        <div class="flex items-center justify-between p-2.5 rounded-2xl bg-pj-950/80 border border-purple-500/20 text-xs">
+                            <div>
+                                <div class="font-black text-white">${h.winner}</div>
+                                <div class="text-[10px] text-purple-300">${h.room} • Bola ${h.balls} • ${h.time}</div>
+                            </div>
+                            <span class="font-black text-emerald-400">+${Number(h.prize).toLocaleString('es-ES')} 🪙</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            renderAchievements() {
+                const grid = document.getElementById('achievements-grid');
+                if (!grid) return;
+                const items = [
+                    { title: 'Primer Cartón', desc: 'Compra tu primer cartón en sala', done: (this.profile.ticketsBought || 0) >= 1, icon: '🎫' },
+                    { title: 'Coleccionista', desc: 'Compra al menos 10 cartones', done: (this.profile.ticketsBought || 0) >= 10, icon: '🔥' },
+                    { title: 'Amigo Generoso', desc: 'Envía cartones de regalo a otro jugador', done: (this.profile.giftsSent || 0) >= 1, icon: '🎁' },
+                    { title: 'Rey del Bingo', desc: 'Canta tu primer Bingo', done: (this.profile.bingosWon || 0) >= 1, icon: '👑' },
+                    { title: 'Estrella Nivel 3', desc: 'Alcanza el nivel 3 en PlayJoy', done: this.profile.level >= 3, icon: '⭐' },
+                    { title: 'Perfil Personalizado', desc: 'Edita tu perfil de jugador', done: !!this.profile.city || (this.profile.giftsSent || 0) >= 1, icon: '😎' }
+                ];
+                grid.innerHTML = items.map(a => `
+                    <div class="pj-glass rounded-2xl p-4 border ${a.done ? 'border-emerald-400/50' : 'border-purple-500/20 opacity-75'} flex items-center gap-3">
+                        <div class="text-3xl">${a.icon}</div>
+                        <div class="flex-1">
+                            <h4 class="font-black text-sm text-white">${a.title}</h4>
+                            <p class="text-xs text-purple-200">${a.desc}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${a.done ? 'bg-emerald-500/25 text-emerald-300' : 'bg-pj-950 text-purple-300'}">
+                            ${a.done ? 'Completado' : 'Pendiente'}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            switchAdminTab(tab) {
+                ['rooms', 'economy', 'admins', 'identity'].forEach(t => {
+                    const el = document.getElementById('admin-tab-' + t);
+                    if (el) el.classList.toggle('hidden', t !== tab);
+                });
+                document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-admintab') === tab;
+                    btn.className = active
+                        ? 'admin-tab-btn px-4 py-2 rounded-xl pj-btn-primary text-white font-black text-xs'
+                        : 'admin-tab-btn px-4 py-2 rounded-xl bg-pj-800 text-purple-200 font-bold text-xs';
+                });
+            }
+
+            renderAdminPanel() {
+                const roomsList = document.getElementById('admin-rooms-list');
+                if (roomsList) {
+                    roomsList.innerHTML = this.config.rooms.map((r, i) => `
+                        <div class="pj-glass rounded-2xl p-3.5 border border-purple-500/25 space-y-2 text-xs">
+                            <div class="flex items-center justify-between">
+                                <strong class="text-white font-black">${r.name}</strong>
+                                <button onclick="app.adminDeleteRoom(${i})" class="text-rose-400 hover:text-rose-300 font-bold">Eliminar</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <span class="text-[10px] text-purple-300 block">Precio</span>
+                                    <input type="number" value="${r.price}" onchange="app.adminUpdateRoomField(${i}, 'price', Number(this.value))" class="w-full bg-pj-950 rounded-lg px-2 py-1 text-white">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-purple-300 block">Máx. Cartones</span>
+                                    <input type="number" value="${r.maxTickets || 12}" onchange="app.adminUpdateRoomField(${i}, 'maxTickets', Number(this.value))" class="w-full bg-pj-950 rounded-lg px-2 py-1 text-white">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-purple-300 block">Bingo</span>
+                                    <input type="number" value="${r.bingo}" onchange="app.adminUpdateRoomField(${i}, 'bingo', Number(this.value))" class="w-full bg-pj-950 rounded-lg px-2 py-1 text-white">
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                const balHint = document.getElementById('admin-current-bal-hint');
+                if (balHint) balHint.textContent = Number(this.profile.balance).toLocaleString('es-ES');
+
+                const teamList = document.getElementById('admin-team-list');
+                if (teamList) {
+                    const admins = this.config.adminsList || [];
+                    teamList.innerHTML = admins.length === 0
+                        ? '<p class="text-purple-300">Aún no hay administradores registrados con correo.</p>'
+                        : admins.map(a => `<div class="p-2.5 rounded-xl bg-pj-950 flex justify-between"><span>👑 ${a.name} (${a.email})</span><span class="text-amber-300">${a.role}</span></div>`).join('');
+                }
+
+                const inTitle = document.getElementById('admin-input-title');
+                const inPin = document.getElementById('admin-input-pin');
+                const inKey = document.getElementById('admin-input-masterkey');
+                if (inTitle) inTitle.value = this.config.appTitle;
+                if (inPin) inPin.value = this.config.adminPin;
+                if (inKey) inKey.value = this.config.adminMasterKey;
+            }
+
+            async adminCreateRoom(e) {
+                e.preventDefault();
+                const name = document.getElementById('new-room-name').value.trim();
+                const price = Number(document.getElementById('new-room-price').value);
+                const maxTickets = Number(document.getElementById('new-room-max').value);
+                const bingo = Number(document.getElementById('new-room-bingo').value);
+                this.config.rooms.push({
+                    id: 'pj-' + Date.now(),
+                    name,
+                    price,
+                    maxTickets,
+                    line1: Math.round(bingo * 0.15),
+                    line2: Math.round(bingo * 0.35),
+                    bingo,
+                    jackpot: bingo * 5,
+                    speed: 'fast',
+                    active: true,
+                    theme: 'pink'
+                });
+                await this.saveConfigToCloud();
+                this.renderAdminPanel();
+                this.renderLobby();
+                this.showToast(`✅ Sala "${name}" creada`, 'success');
+            }
+
+            async adminUpdateRoomField(idx, field, val) {
+                if (this.config.rooms[idx]) {
+                    this.config.rooms[idx][field] = val;
+                    await this.saveConfigToCloud();
+                    this.renderLobby();
+                }
+            }
+
+            async adminDeleteRoom(idx) {
+                if (this.config.rooms.length <= 1) return;
+                this.config.rooms.splice(idx, 1);
+                await this.saveConfigToCloud();
+                this.renderAdminPanel();
+                this.renderLobby();
+            }
+
+            async adminAdjustBalance(amount) {
+                this.profile.balance += amount;
+                await this.saveProfileToCloud();
+                this.renderAdminPanel();
+                this.showToast(`+${amount.toLocaleString('es-ES')} monedas añadidas`, 'success');
+            }
+
+            adminSendCoinsToPlayer(e) {
+                e.preventDefault();
+                const player = document.getElementById('admin-gift-player').value.trim();
+                const amount = Number(document.getElementById('admin-gift-amount').value);
+                this.addChatLine('👑 Administración', `El Admin ha enviado ${amount.toLocaleString('es-ES')} monedas a ${player}`, true);
+                this.showToast(`Enviadas ${amount} monedas a ${player}`, 'success');
+            }
+
+            async adminSaveIdentity(e) {
+                e.preventDefault();
+                this.config.appTitle = document.getElementById('admin-input-title').value.trim() || 'Bingo Social - Salas en Vivo';
+                this.config.adminPin = document.getElementById('admin-input-pin').value.trim() || '1234';
+                this.config.adminMasterKey = document.getElementById('admin-input-masterkey').value.trim() || 'ADMIN2026';
+                await this.saveConfigToCloud();
+                this.updateHeaderUI();
+                this.showToast('✅ Configuración guardada', 'success');
+            }
+
+            adminForceStartRound() {
+                this.gamePhase = 'playing';
+                this.timeLeft = 0;
+                this.showToast('🚀 Sorteo iniciado al instante', 'success');
+            }
+
+            // ==================== DAILY BONUS, CHAT, AUDIO & PERSISTENCE ====================
+            openDailyBonusModal() {
+                document.getElementById('daily-bonus-prize-label').textContent = `+${this.config.dailyBonusAmount} Monedas`;
+                this.openModal('modal-daily-bonus');
+            }
+
+            async claimDailyBonus() {
+                if (this.profile.dailyClaimed) {
+                    this.showToast('Ya recogiste tu bono diario de hoy', 'info');
+                    this.closeModal('modal-daily-bonus');
+                    return;
+                }
+                this.profile.dailyClaimed = true;
+                this.profile.balance += Number(this.config.dailyBonusAmount || 500);
+                this.addXP(50);
+                await this.saveProfileToCloud();
+                this.closeModal('modal-daily-bonus');
+                this.playTone('win');
+                this.launchConfetti();
+                this.showToast(`🎁 ¡Bono diario recogido! +${this.config.dailyBonusAmount} monedas`, 'success');
+            }
+
+            sendChatMessage(e) {
+                e.preventDefault();
+                const input = document.getElementById('room-chat-input');
+                const msg = input.value.trim();
+                if (!msg) return;
+                this.addChatLine(`${this.profile.avatar} ${this.profile.name}`, msg, false);
+                input.value = '';
+                this.toggleChatMediaPicker(false);
+            }
+
+            buildChatMediaPickers() {
+                const emojis = ['🎉', '🎱', '🔥', '👏', '😂', '😍', '🍀', '💰', '🏆', '🙌', '😱', '😎', '🥳', '❤️', '👍', '🚀', '💎', '👑', '⚡', '😅', '🤝', '🎶', '🍻', '✨'];
+                const emojiGrid = document.getElementById('chat-picker-emojis');
+                if (emojiGrid) {
+                    emojiGrid.innerHTML = emojis.map(em => `
+                        <button type="button" onclick="app.insertChatEmoji('${em}')"
+                            class="py-1 rounded-lg hover:bg-pink-500/30 text-base transition-transform active:scale-125">
+                            ${em}
+                        </button>
+                    `).join('');
+                }
+
+                this.chatGifs = [
+                    { id: 'bingo', label: '¡BINGO!', sub: '¡Cartón lleno!', icon: '🏆', grad: 'from-amber-400 via-pink-500 to-purple-600', anim: 'animate-bounce' },
+                    { id: 'oneleft', label: '¡A 1 NÚMERO!', sub: '¡Qué tensión!', icon: '😱', grad: 'from-rose-500 via-orange-500 to-amber-500', anim: 'animate-pulse' },
+                    { id: 'party', label: '¡FIESTA!', sub: 'Celebrando en sala', icon: '🥳', grad: 'from-fuchsia-500 via-pink-500 to-cyan-400', anim: 'animate-bounce' },
+                    { id: 'luck', label: '¡MUCHA SUERTE!', sub: 'Trébol activo', icon: '🍀', grad: 'from-emerald-400 via-teal-500 to-cyan-600', anim: 'animate-spin' },
+                    { id: 'clap', label: '¡APLAUSOS!', sub: '¡Bien jugado!', icon: '👏', grad: 'from-cyan-400 via-blue-500 to-indigo-600', anim: 'animate-pulse' },
+                    { id: 'nervous', label: '¡QUÉ NERVIOS!', sub: 'Falta poquito...', icon: '😅', grad: 'from-amber-500 via-red-500 to-pink-600', anim: 'animate-bounce' },
+                    { id: 'coins', label: '¡LLUVIA DE ORO!', sub: '¡A por el bote!', icon: '💰', grad: 'from-yellow-300 via-amber-500 to-orange-600', anim: 'animate-bounce' },
+                    { id: 'gg', label: '¡BUENA PARTIDA!', sub: 'GG Sala', icon: '🤝', grad: 'from-violet-500 via-purple-600 to-indigo-700', anim: 'animate-pulse' }
+                ];
+
+                const gifGrid = document.getElementById('chat-gif-grid');
+                if (gifGrid) {
+                    gifGrid.innerHTML = this.chatGifs.map(g => `
+                        <button type="button" onclick="app.sendAnimatedGif('${g.id}')"
+                            class="p-2 rounded-xl bg-gradient-to-r ${g.grad} text-left flex items-center gap-2 shadow hover:brightness-110 transition-transform active:scale-95">
+                            <span class="text-xl ${g.anim} inline-block">${g.icon}</span>
+                            <div class="min-w-0">
+                                <div class="font-black text-[10px] text-white leading-tight truncate">${g.label}</div>
+                                <div class="text-[9px] text-white/90 truncate">${g.sub}</div>
+                            </div>
+                        </button>
+                    `).join('');
+                }
+            }
+
+            openChatMedia(tab) {
+                const picker = document.getElementById('chat-media-picker');
+                if (!picker) return;
+                const isHidden = picker.classList.contains('hidden');
+                if (isHidden) {
+                    picker.classList.remove('hidden');
+                    this.switchChatMediaTab(tab);
+                } else if (this.activeChatMediaTab === tab) {
+                    picker.classList.add('hidden');
+                } else {
+                    this.switchChatMediaTab(tab);
+                }
+            }
+
+            toggleChatMediaPicker(show) {
+                const picker = document.getElementById('chat-media-picker');
+                if (picker) picker.classList.toggle('hidden', !show);
+            }
+
+            switchChatMediaTab(tab) {
+                this.activeChatMediaTab = tab;
+                const emojiBox = document.getElementById('chat-picker-emojis');
+                const gifBox = document.getElementById('chat-picker-gifs');
+                const btnEmoji = document.getElementById('chat-tab-emoji-btn');
+                const btnGif = document.getElementById('chat-tab-gif-btn');
+                if (emojiBox) emojiBox.classList.toggle('hidden', tab !== 'emoji');
+                if (gifBox) gifBox.classList.toggle('hidden', tab !== 'gif');
+                if (btnEmoji) {
+                    btnEmoji.className = tab === 'emoji'
+                        ? 'px-2.5 py-1 rounded-lg bg-pink-600 text-white font-black text-[11px]'
+                        : 'px-2.5 py-1 rounded-lg bg-pj-800 text-purple-200 font-bold text-[11px]';
+                }
+                if (btnGif) {
+                    btnGif.className = tab === 'gif'
+                        ? 'px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-black text-[11px]'
+                        : 'px-2.5 py-1 rounded-lg bg-pj-800 text-purple-200 font-bold text-[11px]';
+                }
+            }
+
+            insertChatEmoji(emoji) {
+                const input = document.getElementById('room-chat-input');
+                if (!input) return;
+                input.value += emoji;
+                input.focus();
+            }
+
+            sendAnimatedGif(gifId) {
+                this.addChatGif(`${this.profile.avatar} ${this.profile.name}`, gifId);
+                this.toggleChatMediaPicker(false);
+                this.playTone('daub');
+            }
+
+            sendCustomGifUrl() {
+                const input = document.getElementById('chat-custom-gif-url');
+                if (!input) return;
+                const url = input.value.trim();
+                if (!url) return;
+                this.addChatExternalGif(`${this.profile.avatar} ${this.profile.name}`, url);
+                input.value = '';
+                this.toggleChatMediaPicker(false);
+                this.playTone('daub');
+            }
+
+            addChatGif(sender, gifId) {
+                const box = document.getElementById('room-chat-messages');
+                const gif = (this.chatGifs || []).find(g => g.id === gifId);
+                if (!box || !gif) return;
+                const div = document.createElement('div');
+                div.className = 'p-2 rounded-2xl bg-pj-950/85 border border-pink-400/30 space-y-1.5 animate-pop-in';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between text-[10px]">
+                        <strong class="text-cyan-300">${sender}</strong>
+                        <span class="px-1.5 py-0.5 rounded bg-white/10 text-purple-200 font-black">GIF</span>
+                    </div>
+                    <div class="rounded-xl p-2.5 bg-gradient-to-r ${gif.grad} flex items-center gap-3 shadow-inner">
+                        <span class="text-3xl ${gif.anim} inline-block drop-shadow">${gif.icon}</span>
+                        <div>
+                            <div class="font-black text-xs text-white tracking-wide">${gif.label}</div>
+                            <div class="text-[10px] text-white/90 font-semibold">${gif.sub}</div>
+                        </div>
+                    </div>
+                `;
+                box.appendChild(div);
+                box.scrollTop = box.scrollHeight;
+            }
+
+            addChatExternalGif(sender, url) {
+                const box = document.getElementById('room-chat-messages');
+                if (!box) return;
+                const div = document.createElement('div');
+                div.className = 'p-2 rounded-2xl bg-pj-950/85 border border-cyan-400/30 space-y-1.5 animate-pop-in';
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between text-[10px]';
+                header.innerHTML = `<strong class="text-cyan-300"></strong><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-black">GIF</span>`;
+                header.querySelector('strong').textContent = sender;
+
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'GIF en sala';
+                img.className = 'w-full max-h-28 object-cover rounded-xl border border-white/10';
+                img.onerror = () => {
+                    img.replaceWith(Object.assign(document.createElement('div'), {
+                        className: 'p-2 rounded-xl bg-pj-900 text-[11px] text-amber-300 font-bold',
+                        textContent: '🎬 Reacción GIF compartida'
+                    }));
+                };
+
+                div.appendChild(header);
+                div.appendChild(img);
+                box.appendChild(div);
+                box.scrollTop = box.scrollHeight;
+            }
+
+            addChatLine(sender, text, isSystem = false) {
+                const box = document.getElementById('room-chat-messages');
+                if (!box) return;
+                const div = document.createElement('div');
+                div.className = isSystem
+                    ? 'px-2.5 py-1.5 rounded-xl bg-pink-500/20 border border-pink-400/30 text-pink-200 font-bold'
+                    : 'px-2.5 py-1 rounded-xl bg-pj-950/70 text-purple-100';
+                div.innerHTML = `<strong class="${isSystem ? 'text-amber-300' : 'text-cyan-300'}">${sender}:</strong> ${text}`;
+                box.appendChild(div);
+                box.scrollTop = box.scrollHeight;
+                this.incrementMobileUnreadChat();
+            }
+
+            // ==================== MOBILE / TABLET PWA & ROOM TABS ====================
+            initPWA() {
+                try {
+                    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2e93"/><stop offset="50%" stop-color="#ffbe0b"/><stop offset="100%" stop-color="#00d2ff"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="#120826"/><rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="url(#g)" stroke-width="24"/><circle cx="256" cy="256" r="165" fill="url(#g)"/><text x="256" y="285" font-family="Arial,sans-serif" font-weight="900" font-size="140" fill="#120826" text-anchor="middle">90</text></svg>`;
+                    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+                    const appleIcon = document.getElementById('pwa-apple-icon');
+                    if (appleIcon) appleIcon.href = iconUrl;
+
+                    const manifest = {
+                        name: 'Bingo Social - Salas en Vivo',
+                        short_name: 'Bingo Social',
+                        description: 'Salas de Bingo 90 Bolas en Vivo con amigos, regalos y premios.',
+                        start_url: window.location.href,
+                        display: 'standalone',
+                        orientation: 'any',
+                        background_color: '#120826',
+                        theme_color: '#120826',
+                        icons: [
+                            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                        ]
+                    };
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const manifestLink = document.getElementById('pwa-manifest-link');
+                    if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+                } catch (_) {}
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredInstallPrompt = e;
+                    const btn = document.getElementById('btn-install-app');
+                    if (btn) {
+                        btn.classList.remove('hidden');
+                        btn.classList.add('flex');
+                    }
+                });
+
+                const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+                const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+                if (!isStandalone && isTouchDevice) {
+                    const btn = document.getElementById('btn-install-app');
+                    if (btn) {
+                        btn.classList.remove('hidden');
+                        btn.classList.add('flex');
+                    }
+                }
+            }
+
+            async promptInstallApp() {
+                if (this.deferredInstallPrompt) {
+                    this.deferredInstallPrompt.prompt();
+                    const choice = await this.deferredInstallPrompt.userChoice;
+                    if (choice && choice.outcome === 'accepted') {
+                        this.showToast('📲 ¡Instalando Bingo Social en tu dispositivo!', 'success');
+                    }
+                    this.deferredInstallPrompt = null;
+                    return;
+                }
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                if (isIOS) {
+                    this.showToast('📲 En Safari: pulsa Compartir (□↑) y "Añadir a pantalla de inicio"', 'info');
+                } else {
+                    this.showToast('📲 Abre el menú del navegador (⋮) y pulsa "Instalar aplicación"', 'info');
+                }
+            }
+
+            switchMobileRoomTab(tab) {
+                this.mobileRoomTab = tab;
+                const ticketsPanel = document.getElementById('room-tickets-panel');
+                const chatPanel = document.getElementById('room-chat-panel');
+
+                if (ticketsPanel) {
+                    ticketsPanel.classList.toggle('hidden', tab !== 'tickets');
+                    ticketsPanel.classList.add('md:block');
+                }
+                if (chatPanel) {
+                    chatPanel.classList.toggle('hidden', tab !== 'chat');
+                    chatPanel.classList.add('md:block');
+                }
+
+                if (tab === 'chat') {
+                    this.unreadChatCount = 0;
+                    const badge = document.getElementById('mobile-unread-chat-badge');
+                    if (badge) badge.classList.add('hidden');
+                }
+
+                document.querySelectorAll('.mroom-tab-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-mroomtab') === tab;
+                    if (active) {
+                        btn.className = 'mroom-tab-btn touch-target rounded-xl pj-btn-primary text-white font-black text-xs flex items-center justify-center gap-1';
+                    } else {
+                        btn.className = 'mroom-tab-btn touch-target rounded-xl text-purple-200 font-bold text-xs flex items-center justify-center gap-1 relative';
+                    }
+                });
+            }
+
+            incrementMobileUnreadChat() {
+                if (window.innerWidth >= 768) return;
+                if (this.currentView === 'room' && this.mobileRoomTab === 'chat') return;
+                this.unreadChatCount = Math.min(99, (this.unreadChatCount || 0) + 1);
+                const badge = document.getElementById('mobile-unread-chat-badge');
+                if (badge) {
+                    badge.textContent = this.unreadChatCount;
+                    badge.classList.remove('hidden');
+                }
+            }
+
+            vibrateDevice(pattern) {
+                try {
+                    if ('vibrate' in navigator) navigator.vibrate(pattern);
+                } catch (_) {}
+            }
+
+            addXP(points) {
+                this.profile.xp += points;
+                while (this.profile.xp >= this.profile.level * 100) {
+                    this.profile.xp -= this.profile.level * 100;
+                    this.profile.level++;
+                    this.showToast(`⭐ ¡Subiste al Nivel ${this.profile.level}!`, 'success');
+                }
+                this.updateHeaderUI();
+            }
+
+            openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('hidden');
+            }
+
+            closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            }
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const colors = {
+                    success: 'bg-emerald-600/95 border-emerald-300 text-white',
+                    error: 'bg-rose-600/95 border-rose-300 text-white',
+                    info: 'bg-pj-800/95 border-cyan-400 text-white'
+                };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-extrabold animate-pop-in ${colors[type] || colors.info}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 3500);
+            }
+
+            toggleAudio() {
+                this.audioEnabled = !this.audioEnabled;
+                if (!this.audioEnabled) {
+                    this.stopSpeechNarration();
+                }
+                const icon = document.getElementById('audio-icon');
+                if (icon) icon.className = this.audioEnabled ? 'fa-solid fa-volume-high text-sm' : 'fa-solid fa-volume-xmark text-sm text-rose-400';
+            }
+
+            stopSpeechNarration() {
+                if ('speechSynthesis' in window) {
+                    try {
+                        window.speechSynthesis.cancel();
+                    } catch (_) {}
+                }
+            }
+
+            initSpanishSpeech() {
+                if (!('speechSynthesis' in window)) return;
+                const loadVoices = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    this.spanishVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es')) || null;
+                };
+                loadVoices();
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+
+            speakSpanish(text) {
+                if (!this.audioEnabled || this.currentView !== 'room' || !this.activeRoomId || !('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'es-ES';
+                    if (this.spanishVoice) utter.voice = this.spanishVoice;
+                    utter.rate = 1.08;
+                    window.speechSynthesis.speak(utter);
+                } catch (_) {}
+            }
+
+            playTone(type) {
+                if (!this.audioEnabled) return;
+                if ((type === 'ball' || type === 'win') && this.currentView !== 'room') return;
+                try {
+                    if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    const freqs = { ball: 520, daub: 680, buy: 760, win: 880 };
+                    osc.frequency.value = freqs[type] || 500;
+                    gain.gain.setValueAtTime(0.08, this.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.16);
+                    osc.start();
+                    osc.stop(this.audioCtx.currentTime + 0.16);
+                } catch (_) {}
+            }
+
+            loadLocalState() {
+                try {
+                    const savedProfile = localStorage.getItem('pj_bingo_profile');
+                    if (savedProfile) Object.assign(this.profile, JSON.parse(savedProfile));
+                    const savedConfig = localStorage.getItem('pj_bingo_config');
+                    if (savedConfig) Object.assign(this.config, JSON.parse(savedConfig));
+                } catch (_) {}
+            }
+
+            saveLocalState() {
+                try {
+                    localStorage.setItem('pj_bingo_profile', JSON.stringify(this.profile));
+                    localStorage.setItem('pj_bingo_config', JSON.stringify(this.config));
+                } catch (_) {}
+            }
+
+            async saveProfileToCloud() {
+                this.saveLocalState();
+                this.updateHeaderUI();
+                if (firebaseEnabled && db && this.user) {
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'users', this.userId, 'profile', 'data'), this.profile, { merge: true });
+                    } catch (_) {}
+                }
+            }
+
+            async saveConfigToCloud() {
+                this.saveLocalState();
+                if (firebaseEnabled && db && this.user) {
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'main'), this.config, { merge: true });
+                    } catch (_) {}
+                }
+            }
+
+            async syncFromCloud() {
+                if (!firebaseEnabled || !db || !this.user) return;
+                try {
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'users', this.userId, 'profile', 'data'));
+                    if (snap.exists()) {
+                        Object.assign(this.profile, snap.data());
+                        this.updateHeaderUI();
+                    }
+                } catch (_) {}
+            }
+
+            listenGlobalConfig() {
+                if (!firebaseEnabled || !db || !this.user) return;
+                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'main'), (snap) => {
+                    if (snap.exists()) {
+                        Object.assign(this.config, snap.data());
+                        this.updateHeaderUI();
+                        if (this.currentView === 'lobby') this.renderLobby();
+                    }
+                });
+            }
+
+            launchConfetti() {
+                const canvas = document.getElementById('confetti-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const particles = Array.from({ length: 70 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * 100,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 3 + Math.random() * 4,
+                    color: ['#ff2e93', '#ffbe0b', '#00d2ff', '#10b981'][Math.floor(Math.random() * 4)],
+                    size: 6 + Math.random() * 6
+                }));
+                let frames = 0;
+                const animate = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    particles.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(p.x, p.y, p.size, p.size);
+                    });
+                    if (++frames < 95) requestAnimationFrame(animate);
+                    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+                };
+                animate();
+            }
+        }
+
+        window.app = new PlayJoyBingoApp();
+        window.addEventListener('DOMContentLoaded', () => window.app.init());
+        if (document.readyState !== 'loading') window.app.init();
+    </script>
+</body>
+</html>
